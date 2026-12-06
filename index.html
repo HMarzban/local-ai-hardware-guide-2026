@@ -5,11 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Local AI Hardware Lab — Late-2026 Buying &amp; Rack Advisor</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     @layer tokens, base, components, motion, responsive, print;
+
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./assets/fonts/Vazirmatn-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./assets/fonts/Vazirmatn-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./assets/fonts/Vazirmatn-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./assets/fonts/Vazirmatn-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
 
     @layer tokens {
       html, [data-theme="light"] {
@@ -899,10 +925,13 @@
       .chart-frame svg, .gauge-card svg, svg.fit-ring { direction: ltr; }
       .dir-arrow { display: inline-block; }
 
+      [lang="fa"] {
+        font-family: "Vazirmatn", Tahoma, system-ui, sans-serif;
+      }
       html[lang="fa"], html[dir="rtl"] {
-        --font-display: "Vazirmatn", "SF Arabic", Tahoma, system-ui, sans-serif;
-        --font-sans:    "Vazirmatn", "SF Arabic", Tahoma, system-ui, sans-serif;
-        --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, "Vazirmatn", "SF Arabic", Tahoma, sans-serif;
+        --font-display: "Vazirmatn", Tahoma, system-ui, sans-serif;
+        --font-sans:    "Vazirmatn", Tahoma, system-ui, sans-serif;
+        --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, "Vazirmatn", Tahoma, sans-serif;
         --shadow-drawer: 16px 0 44px rgba(12, 14, 18, 0.18);
       }
       html[dir="rtl"][data-theme="dark"] {

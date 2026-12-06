@@ -17,6 +17,7 @@ https://hmarzban.github.io/local-ai-hardware-guide-2026/
     5. **Full Matrix:** Searchable, sortable 37-row comparison table with pinned side-by-side diff modal, slide-over spec drawer, glossary, 5-step university PO checklist, and print-ready brief.
 - [`compact_local_ai_hardware_comparison_2026.md`](./compact_local_ai_hardware_comparison_2026.md) — Complete 14-section audited reference document covering hardware physics, late-2026 memory market shifts, model benchmarks, training ceilings, multi-node RDMA/TB5 networking, and academic procurement rules.
 - [`scripts/reconcile_all_metrics.py`](./scripts/reconcile_all_metrics.py) — Canonical Python verification script reconciling single-node, cluster, power/TCO, storage cold-load, and OMB F&A numbers.
+- [`assets/fonts/`](./assets/fonts/) — Self-hosted `Vazirmatn` font files (`Regular`, `Medium`, `SemiBold`, `Bold`, SIL OFL 1.1) so Persian typography renders identically online and offline with zero external font dependencies.
 
 ## Local Usage
 
