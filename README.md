@@ -8,7 +8,8 @@ https://hmarzban.github.io/local-ai-hardware-guide-2026/
 ## What Is Included
 
 - [`index.html`](./index.html) — Self-contained interactive web advisor (zero build step, zero external JS frameworks) with full **English (LTR)** and **Persian / فارسی (RTL)** support:
-  - **Hardware Finder & Top-3 Podium:** Filter 37 verified configurations (20 single-chassis systems and 17 multi-node / 4U racks) across 6 workload missions, budget slider, electrical circuit limits (15A / 20A / EU 230V / 240V), acoustic limits (`≤42 dBA`), multi-student MIG/Slurm isolation, and U.S. OMB 2 CFR 200.313 grant F&A capitalization rules.
+  - **Hardware Finder & Top-3 Podium:** Filter 37 verified configurations (20 single-chassis systems and 17 multi-node / 4U racks) across 6 workload missions, true-position non-linear budget slider, explicit wall-outlet circuit selector (`120V/15A`, `120V/20A`, `220–230V/16A EU/Iran`, `240V/30A`), optional **Must-Run Model** filter, acoustic limits (`≤42 dBA`), multi-student MIG/Slurm isolation, and U.S. OMB 2 CFR 200.313 grant F&A rules.
+  - **Actionable Podium & Spec Drawer:** 1-click **Compare Top 3**, interactive weighted match-score breakdown, `#1` advantage summary & runner-up delta chips, clickable verified model-speed badges on every card, full 12-model compatibility matrix, **Model in TCO** shortcut, and 1-click **Copy Quote / PO Brief** (in EN or فارسی).
   - **5 Deep-Dive Explorer Lenses:**
     1. **Trade-Offs:** Interactive Roofline scatter plot with dynamic Pareto frontier and vendor/scope filters.
     2. **Models & Speed:** 12 verified late-2026 open-weight models (`Qwen4`, `Qwen3.8`, `Gemma 4`, `gpt-oss-120b`, `Qwen3.5`, `Llama 70B`, `DeepSeek-V4.1-Flash`, `DeepSeek-V3.2`, `FLUX.2`, `Wan 2.2`, `Isaac GR00T N1.7`) with a live 3-lane speed simulator.

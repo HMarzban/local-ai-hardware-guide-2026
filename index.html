@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3.5' fill='%23141517'/%3E%3Crect x='2' y='9' width='3' height='5' rx='0.7' fill='%23A9B2C2'/%3E%3Crect x='6.5' y='5.5' width='3' height='8.5' rx='0.7' fill='%23F1F3F6'/%3E%3Crect x='11' y='2' width='3' height='12' rx='0.7' fill='%23D94F1E'/%3E%3C/svg%3E">
   <title>Local AI Hardware Lab — Late-2026 Buying &amp; Rack Advisor</title>
   <style>
     @layer tokens, base, components, motion, responsive, print;
@@ -387,13 +388,17 @@
         background: var(--accent); border: 2px solid var(--bg-surface);
         box-shadow: 0 1px 4px rgba(0,0,0,0.28); cursor: grab;
       }
+      .budget-track-wrap { direction: ltr; display: flex; flex-direction: column; gap: 4px; }
       .ticks-row {
-        display: flex; justify-content: space-between; gap: 4px;
+        position: relative; height: 22px; width: 100%;
       }
       .tick-btn {
+        position: absolute; top: 0; transform: translateX(-50%);
         font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted);
-        padding: 2px 4px; border-radius: 3px;
+        padding: 2px 4px; border-radius: 3px; white-space: nowrap;
       }
+      .tick-btn.edge-start { transform: translateX(0); }
+      .tick-btn.edge-end   { transform: translateX(-100%); }
       .tick-btn:hover { color: var(--accent-text); background: var(--accent-soft); }
       .tick-btn.highlight { color: var(--accent-text); font-weight: 700; }
       .stretch-hint {
@@ -402,8 +407,24 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
       }
 
-      /* Constraint Chips */
-      .chips-box { display: flex; flex-direction: column; gap: 8px; }
+      /* Constraint Controls & Chips */
+      .chips-box { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+      .constraints-selects {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      }
+      .select-field {
+        display: flex; flex-direction: column; gap: 3px; min-width: 0;
+      }
+      .select-field label {
+        font-size: 10.5px; font-weight: 600; color: var(--ink-muted);
+      }
+      .ctrl-select {
+        width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+        border-radius: var(--r-sm); padding: 6px 8px; font-size: 12px; font-weight: 600;
+        color: var(--ink-primary); min-height: 32px;
+      }
+      .ctrl-select:hover, .ctrl-select:focus-visible { border-color: var(--accent); }
+      .ctrl-select.active-filter { border-color: var(--accent); background: var(--accent-soft); }
       .chips-grid { display: flex; flex-wrap: wrap; gap: 7px; }
       .chip {
         display: inline-flex; align-items: center; gap: 7px;
@@ -430,10 +451,78 @@
         border-radius: 4px; padding: 2px 6px; font-size: 11.5px; font-family: var(--font-mono);
       }
 
-      /* Podium Cards */
+      /* Podium Verdict Header & Cards */
+      .podium-header {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+      }
+      .podium-verdict {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-size: 13px; font-weight: 650; color: var(--ink-primary);
+      }
       .podium-grid {
         display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
       }
+      .fit-ring-btn {
+        flex-shrink: 0; padding: 2px; border-radius: 50%;
+        display: inline-grid; place-items: center; cursor: pointer;
+        transition: transform 140ms var(--ease-snap), box-shadow 140ms ease;
+      }
+      .fit-ring-btn:hover { transform: scale(1.08); }
+      .win-edge {
+        font-size: 11.5px; font-weight: 600; color: var(--st-ok);
+        background: var(--st-ok-bg); border-radius: var(--r-xs);
+        padding: 4px 8px; line-height: 1.4;
+      }
+      .delta-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .delta-chip {
+        font-family: var(--font-mono); font-size: 10.5px; font-weight: 650;
+        padding: 2px 6px; border-radius: var(--r-xs);
+        background: var(--bg-subtle); color: var(--ink-secondary);
+        border: 1px solid var(--border-hairline);
+      }
+      html[dir="rtl"] .delta-chip { font-family: var(--font-sans); }
+      .delta-chip.pos { background: var(--st-ok-bg); color: var(--st-ok); border-color: transparent; }
+      .model-fit-row {
+        display: flex; flex-wrap: wrap; gap: 5px; padding-top: 6px;
+        border-top: 1px dashed var(--border-hairline);
+      }
+      .model-fit-chip {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: var(--r-xs);
+        background: var(--bg-surface); border: 1px solid var(--border-hairline);
+        color: var(--ink-secondary); max-width: 100%;
+      }
+      .model-fit-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+      .model-fit-chip.fast { border-color: color-mix(in srgb, var(--st-ok) 40%, var(--border-hairline)); color: var(--ink-primary); }
+      .model-fit-chip.oom  { background: var(--st-danger-bg); color: var(--st-danger); border-color: transparent; }
+      .explorer-bridge {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        font-size: 12px; color: var(--ink-muted); padding-top: 6px; margin-bottom: 6px;
+      }
+      .score-bars { display: flex; flex-direction: column; gap: 6px; }
+      .score-bar-row {
+        display: grid; grid-template-columns: 112px 1fr 48px; gap: 8px; align-items: center; font-size: 11.5px;
+      }
+      .score-bar-track {
+        height: 8px; border-radius: 99px; background: var(--bg-readout);
+        border: 1px solid var(--border-hairline); overflow: hidden;
+      }
+      .score-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+      .model-compat-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      }
+      .compat-pill {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding: 5px 8px; border-radius: var(--r-xs); font-size: 11px; text-align: start;
+        background: var(--bg-readout); border: 1px solid var(--border-hairline);
+      }
+      .compat-pill:hover { border-color: var(--accent); }
+      .compat-pill.is-oom { opacity: 0.72; }
+      .plot-node.hover-sync .halo-ring { stroke: var(--accent) !important; stroke-width: 3; }
+      .plot-node.hover-sync .dot-core  { transform: scale(1.38); }
+      table.lab-table tbody tr.hover-sync,
+      table.lab-table tbody tr.hover-sync td:first-child { background: var(--accent-soft); }
       .podium-card {
         position: relative; display: flex; flex-direction: column; gap: 11px;
         background: var(--bg-surface); border-radius: var(--r-lg);
@@ -897,7 +986,7 @@
       /* Inline Glossary & Floating Tooltips */
       .gloss {
         border-bottom: 1px dotted var(--ink-muted); cursor: help;
-        font-weight: 600; color: inherit;
+        font-weight: 600; color: inherit; display: inline; padding: 0 1px;
       }
       .gloss:hover, .gloss:focus-visible { border-bottom-color: var(--accent); color: var(--accent-text); }
       .float-tip {
@@ -1042,8 +1131,10 @@
         .lens-nav-wrap { top: 0; }
         .shock-inner { flex-wrap: nowrap; align-items: flex-start; }
         .mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .podium-grid, .grid-3, .sim-lanes, .sim-4-grid { grid-template-columns: 1fr; }
-        .bar-row { grid-template-columns: 132px 1fr 76px; }
+        .podium-grid, .grid-3, .sim-lanes, .sim-4-grid, .constraints-selects, .model-compat-grid { grid-template-columns: 1fr; }
+        .bar-row { grid-template-columns: 1fr auto; gap: 4px 8px; }
+        .bar-row .bar-track, .bar-row .stacked-bar { grid-column: 1 / -1; order: 3; }
+        .bar-row .bar-val { order: 2; }
         .stamp-pill, .tab-kbd, .hide-sm, .tick-hide-sm { display: none; }
         .btn, .chip, .lens-tab { min-height: 36px; }
         .lang-seg .seg-btn { min-height: 28px; }
@@ -1164,26 +1255,35 @@
                 <span class="match-badge" id="match-count">14 / 37 fit</span>
               </div>
             </div>
-            <input type="range" id="budget-slider" class="lab-slider" min="0" max="1000" step="1" value="470" aria-label="Maximum hardware budget">
-            <div class="ticks-row" id="budget-ticks"></div>
+            <div class="budget-track-wrap">
+              <input type="range" id="budget-slider" class="lab-slider" min="0" max="1000" step="1" value="393" aria-label="Maximum hardware budget">
+              <div class="ticks-row" id="budget-ticks"></div>
+            </div>
             <div class="stretch-hint" id="stretch-hint" hidden></div>
           </div>
 
-          <!-- 1-Click Constraint Chips -->
+          <!-- Real-World Constraints: Explicit Outlet + Target Model + Toggles -->
           <div class="chips-box">
-            <div class="micro-label" id="step3-label">3 · Real-World Constraints</div>
+            <div class="micro-label" id="step3-label">3 · Environment, Target Model &amp; Rules</div>
+            <div class="constraints-selects">
+              <div class="select-field">
+                <label for="circuit-select" id="circuit-select-lbl">Wall Outlet / Circuit</label>
+                <select id="circuit-select" class="ctrl-select" aria-label="Wall outlet circuit"></select>
+              </div>
+              <div class="select-field">
+                <label for="target-model-select" id="target-model-lbl">Must-Run Model (Optional)</label>
+                <select id="target-model-select" class="ctrl-select" aria-label="Target model filter"></select>
+              </div>
+            </div>
             <div class="chips-grid" id="constraint-chips">
-              <button type="button" class="chip" id="chip-fa" aria-pressed="false" data-constraint="fa">
-                <span class="chip-led"></span><span id="chip-fa-txt">University Grant <span class="gloss" data-term="FA">F&amp;A</span></span>
-              </button>
-              <button type="button" class="chip" id="chip-15a" aria-pressed="true" data-constraint="plug15a">
-                <span class="chip-led"></span><span id="chip-15a-txt">Std 15A Plug (<bdi dir="ltr">≤1,440 W</bdi>)</span>
-              </button>
               <button type="button" class="chip" id="chip-quiet" aria-pressed="false" data-constraint="quiet">
                 <span class="chip-led"></span><span id="chip-quiet-txt">Quiet Office (<bdi dir="ltr">≤42 dBA</bdi>)</span>
               </button>
               <button type="button" class="chip" id="chip-mig" aria-pressed="false" data-constraint="mig">
-                <span class="chip-led"></span><span id="chip-mig-txt">Multi-Student <span class="gloss" data-term="MIG">MIG</span> / Slurm</span>
+                <span class="chip-led"></span><span id="chip-mig-txt">Multi-Student <span class="gloss" tabindex="0" data-term="MIG">MIG</span> / Slurm</span>
+              </button>
+              <button type="button" class="chip" id="chip-fa" aria-pressed="false" data-constraint="fa">
+                <span class="chip-led"></span><span id="chip-fa-txt">U.S. Grant <span class="gloss" tabindex="0" data-term="FA">F&amp;A</span></span>
               </button>
               <button type="button" class="chip" id="chip-eu" aria-pressed="false" data-constraint="eu">
                 <span class="chip-led"></span><span id="chip-eu-txt">EU Power (<bdi dir="ltr">$0.30/kWh</bdi>)</span>
@@ -1211,9 +1311,17 @@
         </div>
       </div>
 
-      <!-- Top-3 Ranked Podium -->
+      <!-- Top-3 Verdict Bar & Ranked Podium -->
+      <div class="podium-header" id="podium-header"></div>
       <div class="podium-grid" id="podium-grid" aria-live="polite"></div>
     </section>
+
+    <div class="container">
+      <div class="explorer-bridge" id="explorer-bridge">
+        <span id="explorer-bridge-txt">Deep-Dive Explorer · Auto-synced to your active filters &amp; Top 3</span>
+        <span class="micro-label" id="explorer-bridge-hint">Keys 1–5 · G Glossary</span>
+      </div>
+    </div>
 
     <!-- Sticky 5-Lens Explorer Tab Bar -->
     <nav class="lens-nav-wrap" id="lens-nav-wrap" aria-label="Deep-dive explorer lenses">
@@ -1293,7 +1401,7 @@
         circuits: {
           '15a':      { id: '15a',      label: 'US 120V / 15A', short: '15A (1,440 W)', limitW: 1440, note: 'Standard campus/home office outlet (NEC 80% continuous)' },
           '20a':      { id: '20a',      label: 'US 120V / 20A', short: '20A (1,920 W)', limitW: 1920, note: 'Dedicated 20A circuit (confirm with Campus Facilities)' },
-          'eu_230v':  { id: 'eu_230v',  label: 'EU 230V / 16A', short: 'EU 16A (2,760 W)', limitW: 2760, note: 'Standard EU/UK 230V plug (2,300–2,760 W continuous)' },
+          'eu_230v':  { id: 'eu_230v',  label: '220–230V / 16A (EU / Iran)', short: '230V 16A (2,760 W)', limitW: 2760, note: 'Standard 220–230V wall outlet in Europe, UK, and Iran (2,300–2,760 W continuous)' },
           '240v_30a': { id: '240v_30a', label: 'US 240V / 30A', short: '240V (5,760 W)', limitW: 5760, note: 'NEMA L6-30 server-closet drop + dedicated cooling' }
         },
         cloudRates: [
@@ -1358,7 +1466,7 @@
           MoE:   { title: 'MoE — Mixture-of-Experts', body: 'Stores huge total weights (e.g., 120B) in RAM but activates only a small slice (e.g., 5.1B) per token—running 8–10× faster than dense 70B models on unified-memory machines.' },
           TTFAT: { title: 'TTFAT — Time-to-First-Answer-Token', body: 'Total wait before your final answer appears: Prompt Prefill (TTFT) + Hidden Chain-of-Thought reasoning time (N_thinking ÷ decode tok/s).' },
           RDMA:  { title: 'RDMA — Remote Direct Memory Access', body: 'Direct memory-to-memory transfers between nodes bypassing the CPU (<10 µs over Thunderbolt 5 or 100/200GbE RoCEv2). Mandatory for Tensor Parallelism (TP) speedups.' },
-          FA:    { title: 'F&A / MTDC — Federal Grant Indirect Costs', body: 'Under U.S. OMB 2 CFR 200.313, single capital-equipment units ≥$10,000 (or legacy $5,000) are exempt from university indirect overhead (~55%). Items below the capand commercial cloud rentalsincur full +55% F&A.' },
+          FA:    { title: 'F&A / MTDC — Federal Grant Indirect Costs', body: 'Under U.S. OMB 2 CFR 200.313, single capital-equipment units ≥$10,000 (or legacy $5,000) are exempt from university indirect overhead (~55%). Items below the cap — and commercial cloud rentals — incur full +55% F&A.' },
           ECC:   { title: 'ECC — Error-Correcting Code Memory', body: 'Detects and fixes single-bit memory flips automatically. Crucial for multi-day scientific/clinical training; non-ECC Apple Silicon remains fine for local HIPAA/IRB inference.' },
           tokJ:  { title: 'tok/J — Tokens per Joule', body: 'True inference energy efficiency: Decode speed (tok/s) divided by active wall Watts. Higher means more tokens per unit of electricity and room heat.' },
           BF16:  { title: 'Dense BF16 (FP32 Accumulate)', body: 'The real training compute metric for PyTorch. Ignore marketing 2:4 sparse FP4 TOPS (8× inflated). Note: consumer RTX 5090 halves FP32-accumulate BF16 vs. RTX PRO 6000 (2.4× cliff).' },
@@ -2223,7 +2331,7 @@
     brandTitle: 'آزمایشگاه سخت‌افزار AI محلی',
     stampPill: 'دسامبر ۲۰۲۶ · ۳۷ پیکربندی',
     modeTech: 'خریدار فنی',
-    modeUni: 'دانشگاه و گرنت',
+    modeUni: 'دانشگاه و پژوهشگاه',
     btnPoChecklist: 'چک‌لیست PO',
     btnShare: 'اشتراک',
     btnShareTitle: 'کپی لینک فیلترهای فعلی',
@@ -2254,8 +2362,8 @@
     step2Budget: '۲ · سقف بودجه (دلار)',
     step2BudgetGrant: '۲ · سقف بودجه گرنت (با F&A)',
     matchCount: '{passing} از {total} سازگار',
-    step3Constraints: '۳ · محدودیت‌های محیطی',
-    chipFaLead: 'گرنت دانشگاهی',
+    step3Constraints: '۳ · برق، مدل هدف و محدودیت‌ها',
+    chipFaLead: 'گرنت آمریکا',
     chip15a: 'پریز 15A (≤1,440 W)',
     chipQuiet: 'دفتر آرام (≤42 dBA)',
     chipMigLead: 'چنددانشجویی',
@@ -2274,7 +2382,7 @@
   },
 
   podium: {
-    ranks: ['رتبه ۱ · بهترین تطابق', 'رتبه ۲ · جایگزین اول', 'رتبه ۳ · گزینه سوم'],
+    ranks: ['رتبه ۱ · بهترین تطابق', 'رتبه ۲ · جایگزین اول', 'رتبه ۳ · گزینه‌ی سوم'],
     emptyTitle: 'هیچ پیکربندی هم‌زمان با همه محدودیت‌های سخت سازگار نیست.',
     emptyClosest: 'نزدیک‌ترین گزینه {name} ({price}) است که به این دلیل رد شد: {reasons}.',
     fixRaiseBudget: 'افزایش بودجه به {price}',
@@ -2368,7 +2476,7 @@
 
   /* 3. 5 EXPLORER TABS & ALL LENS 1–5 STRINGS */
   tabs: {
-    tradeoff: 'کاوشگر تعادل',
+    tradeoff: 'نمودار مقایسه و تعادل',
     models:   'مدل‌ها و شبیه‌ساز',
     tco:      'TCO، برق و F&A',
     racks:    'رَک و برق',
@@ -2376,7 +2484,7 @@
   },
 
   lens1: {
-    title: 'کاوشگر تعادل سخت‌افزار و قانون Roofline',
+    title: 'نمودار مقایسه و تعادل سخت‌افزار (Roofline)',
     sub: 'یک جفت محور انتخاب کنید تا هر ۳۷ پیکربندی را کنار مرز پارتو ببینید. روی هر نقطه کلیک کنید تا جزئیات باز شود؛ Shift+Click برای سنجاق در مقایسه.',
     scopeAll: 'همه (۳۷)',
     scopeSingle: 'تک‌شاسی (۲۰)',
@@ -2429,7 +2537,7 @@
     },
     meta: {
       params: 'پارامترها',
-      ctx: 'بافت / فرمت',
+      ctx: 'پنجره‌ی زمینه / فرمت',
       footprint: 'حجم وزن‌ها',
       license: 'مجوز',
       capability: 'توانایی تاییدشده',
@@ -2464,7 +2572,7 @@
     simProgress: '{done}/{total} توکن · {sec} s',
     simDoneFirst: '✓ پایان در {sec} s (نفر اول)',
     simDoneSlower: '✓ پایان در {sec} s ({ratio}× کندتر)',
-    simDiffStall: 'تخلیه روی حافظه‌ی میزبان...',
+    simDiffStall: 'سرریز روی RAM میزبان...',
     simDiffStep: 'گام {step} از ۲۰',
     simDiffDone: 'پایان · {sec} s',
     simDiffFirst: 'نفر اول',
@@ -2517,12 +2625,12 @@
 
   lens3: {
     title: 'شبیه‌ساز TCO سه‌ساله، برق و سربار گرنت F&A',
-    sub: 'ساعات کاری واقعی، تعرفه‌ی برق آمریکا و اروپا، ارزش فروش مجدد و پرتگاه‌های هزینه‌ی غیرمستقیم OMB 2 CFR 200.313 را زنده محاسبه کنید.',
+    sub: 'ساعات کاری واقعی، تعرفه‌ی برق (ایران، آمریکا، اروپا)، ارزش فروش مجدد و آستانه‌های سربار گرنت آمریکا (OMB F&A) را زنده محاسبه کنید.',
     activeUsage: 'مصرف فعال',
     activeUsageVal: '{h} h/day ({tot} ساعت)',
     hrsBtns: ['2h', '۴۰٪ (9.6h)', '16h', '24/7'],
     elecRate: 'تعرفه‌ی برق',
-    elecBtns: ['تجاری آمریکا $0.14', 'میانگین آمریکا $0.182', 'اروپا $0.300'],
+    elecBtns: ['ایران $0.02', 'تجاری آمریکا $0.14', 'میانگین آمریکا $0.182', 'اروپا $0.300'],
     valCooling: 'ارزش‌گذاری و سرمایش',
     grossTco: 'TCO ناخالص',
     netTco: 'خالص (کسر فروش مجدد)',
@@ -2549,7 +2657,7 @@
     netSuffix: 'خالص',
     stackedTip: 'خرید {capex} + برق {power} (بیکاری ۳ ساله: {idle}) + سربار F&A {fa}',
     callouts: {
-      cliffPill: 'پرتگاه $10k در OMB',
+      cliffPill: 'آستانه‌ی $10k در OMB',
       cliffTitle: 'کم آوردن $1 از $10k معادل +{cliffTax} سربار F&A است',
       cliffBody: 'با نرخ {rate}% F&A و سقف $10k، سیستم QuietBox 2 ($9,999 به {qbTaxed}) و DGX Spark FE ($6,950 به {sparkTaxed}) مشمول سربار کامل می‌شوند؛ در نتیجه Spark از بودجه‌ی گرنت هم‌قیمت یک M5 Ultra 256 GB معاف ($10,799) تمام می‌شود. گارانتی جزو قیمت سرمایه‌ای حساب نمی‌شود و تنها ارتقای سخت‌افزاری یکپارچه از $10k عبور می‌کند.',
       trapPill: 'صرفه‌جویی {savedGrant} در گرنت',
@@ -2596,7 +2704,7 @@
   },
 
   lens5: {
-    searchPlaceholder: 'جستجو بین ۳۷ سیستم (مثلاً PRO 6000، M5 Ultra، Spark، R9700)...',
+    searchPlaceholder: 'جستجو در ۳۷ سیستم (مثلاً اپل، انویدیا، PRO 6000، MIG، ROCm، TB5)...',
     lensSpecs: 'مشخصات و قیمت',
     lensTco: 'بازده و TCO',
     lensAcad: 'دانشگاهی و نگهداری',
@@ -2732,7 +2840,7 @@
   circuits: {
     '15a':      { label: 'برق آمریکا 120V / 15A', short: '15A (1,440 W)',     note: 'پریز استاندارد اداری و خانگی (سقف پیوسته‌ی ۸۰٪ قانون NEC)' },
     '20a':      { label: 'برق آمریکا 120V / 20A', short: '20A (1,920 W)',     note: 'مدار اختصاصی 20A (نیازمند تایید تاسیسات دانشگاه)' },
-    'eu_230v':  { label: 'برق اروپا 230V / 16A',  short: 'EU 16A (2,760 W)',  note: 'پریز استاندارد 230V اروپا و بریتانیا (2,300 تا 2,760 W پیوسته)' },
+    'eu_230v':  { label: 'برق 220–230V / 16A (ایران و اروپا)', short: '220–230V (2,760 W)', note: 'پریز استاندارد ۲۲۰ تا ۲۳۰ ولت ایران و اروپا (2,300 تا 2,760 W پیوسته)' },
     '240v_30a': { label: 'برق آمریکا 240V / 30A', short: '240V (5,760 W)',    note: 'خط NEMA L6-30 اتاق سرور به همراه سرمایش اختصاصی' }
   },
 
@@ -2825,7 +2933,51 @@
     acadLine3: 'برق ۳ ساله ({h}h/d): {duty} (فقط بیکاری: {idle}) · اوج گرما: {btu} BTU/hr',
     cliTitle: 'تنظیمات ضروری روز اول و یادداشت‌ها',
     btnCopy: 'کپی',
-    honestTradeoff: 'نکته‌ی کلیدی: {caveat}'
+    honestTradeoff: 'نکته‌ی کلیدی: {caveat}',
+    btnCopyQuote: 'کپی خلاصه سفارش',
+    btnModelTco: 'تحلیل در TCO',
+    scoreTitle: 'تفکیک امتیاز تطابق (وزن ماموریت فعال)',
+    compatTitle: 'سازگاری با ۱۲ مدل تاییدشده‌ی ۲۰۲۶',
+    compatFits: 'جا می‌شود',
+    compatOom: 'OOM',
+    compatNa: 'ناسازگار',
+    penaltiesLabel: 'کسر امتیازها'
+  },
+  extra: {
+    outletLabel: 'پریز و مدار برق',
+    targetModelLabel: 'مدل الزامی (اختیاری)',
+    anyModel: 'همه مدل‌ها (بدون فیلتر)',
+    ombTickTip: 'آستانه‌ی $10,000 معافیت F&A آمریکا',
+    podiumVerdict: '۳ پیشنهاد برتر برای {mission} · {passing} از ۳۷ سازگار',
+    podiumVerdictModel: 'فیلتر مدل: {model}',
+    btnCompareTop3: 'مقایسه‌ی ۳ پیشنهاد برتر',
+    leadsOn: 'برتری نسبت به رتبه ۲ در {metric} ({v1} در برابر {v2})',
+    leadsFa: 'برتری نسبت به رتبه ۲: معاف از سربار F&A آمریکا',
+    deltaCheaper: '{d} ارزان‌تر',
+    deltaPricier: '+{d} گران‌تر',
+    deltaMoreRam: '{x}× حافظه بیشتر',
+    deltaQuieter: '{d} dBA کم‌صداتر',
+    explorerBridge: 'تحلیل عمیق · همگام با فیلترهای بالا و ۳ پیشنهاد برتر',
+    explorerKeys: 'کلیدهای ۱ تا ۵ · G واژه‌نامه',
+    penModelOom: 'حافظه برای {model} کافی نیست (نیازمند ~{gb} GB)',
+    penModelUnsupported: 'پشتیبانی نرم‌افزاری از {model} ندارد (نیازمند NVIDIA CUDA)',
+    fixClearModel: 'حذف فیلتر مدل {model}',
+    fixAllow230v: 'تغییر به پریز 220–230V (2,760 W)',
+    directDac: 'کابل مستقیم DAC',
+    coldMin: '{v} دقیقه',
+    coldSec: '{v} ثانیه',
+    copiedQuote: 'خلاصه‌ی مشخصات و سفارش در حافظه کپی شد',
+    faOutletToast: 'پریز پیش‌فرض روی 220–230V (ایران و اروپا) تنظیم شد',
+    fitsOnly: 'فقط سازگار با فیلترها',
+    noMatrixMatch: 'هیچ سیستمی با فیلتر و جستجوی فعلی پیدا نشد.',
+    clearSearch: 'پاک کردن جستجو',
+    netRangeSub: 'خالص با فروش مجدد: {lo} تا {hi}',
+    ringTipHint: 'کلیک برای جزئیات کامل امتیاز در کشو',
+    subScores: {
+      S_inf: 'سرعت استنتاج', S_mem: 'ظرفیت حافظه', S_train: 'آموزش BF16',
+      S_media: 'تصویر و ویدیو', S_robo: 'رباتیک VLA', S_acad: 'آزمایشگاه و MIG',
+      S_quiet: 'آرامش و برق', S_val: 'ارزش خرید'
+    }
   },
 
   modals: {
@@ -3429,9 +3581,110 @@
         },
         calcColdLoad(sizeGb, bwGbs) {
           const sec = sizeGb / bwGbs;
-          return { sec, label: sec >= 90 ? (sec / 60).toFixed(1) + ' min' : sec.toFixed(1) + ' s' };
+          if (sec >= 90) {
+            const v = (sec / 60).toFixed(1);
+            return { sec, label: tr('{v} min', 'extra.coldMin', { v }) };
+          }
+          const v = sec.toFixed(1);
+          return { sec, label: tr('{v} s', 'extra.coldSec', { v }) };
         }
       };
+
+      const SUB_SCORE_EN = {
+        S_inf: 'Inference Speed', S_mem: 'Memory Capacity', S_train: 'BF16 Training',
+        S_media: 'Image & Video', S_robo: 'Robotics VLA', S_acad: 'Lab / MIG / PO',
+        S_quiet: 'Acoustics & Power', S_val: 'Value / Dollar'
+      };
+      const subScoreName = (k) => isFa() ? (I18N_FA.extra.subScores[k] || k) : (SUB_SCORE_EN[k] || k);
+
+      // Zero-fabrication verified model compatibility check
+      function getModelFit(sys, model) {
+        if (!model) return null;
+        const sp = model.speeds && model.speeds[sys.id];
+        if (sp && typeof sp.v === 'number') {
+          return { status: 'measured', v: sp.v, unit: model.unit, lowerBetter: Boolean(model.lowerBetter), est: Boolean(sp.est), note: sp.note || '' };
+        }
+        if (sp && sp.v === 'oom') return { status: 'oom' };
+        if (model.id === 'gpt_oss_120b' && sys.tok120b === 'oom') return { status: 'oom' };
+        if (model.id === 'llama70b' && sys.tok70b === 'oom') return { status: 'oom' };
+        if (model.cat === 'robotics' && sys.vendor !== 'nvidia') return { status: 'unsupported' };
+        if (sys.usableMemGb < model.sizeGb) return { status: 'oom' };
+        return { status: 'fits' };
+      }
+
+      function pickPodiumModels(sys, mission, targetModelId) {
+        const picked = [];
+        const pushModel = (m) => {
+          if (!m || picked.some(x => x.model.id === m.id)) return;
+          const fit = getModelFit(sys, m);
+          if (fit) picked.push({ model: m, fit });
+        };
+        if (targetModelId && MODEL_MAP[targetModelId]) pushModel(MODEL_MAP[targetModelId]);
+        const prefMap = {
+          daily_llm:       ['gpt_oss_120b', 'qwen38_27b', 'qwen4_35b', 'llama70b', 'qwen35_122b'],
+          frontier_moe:    ['ds_v32_671b', 'ds_v4_flash', 'qwen38_180b', 'gpt_oss_120b', 'qwen35_122b'],
+          training_grpo:   ['qwen35_122b', 'gpt_oss_120b', 'llama70b', 'qwen38_27b'],
+          diffusion_media: ['flux2_32b', 'wan22_14b', 'gemma4_26b', 'gpt_oss_120b'],
+          robotics_vla:    ['groot_n17', 'gemma4_26b', 'gpt_oss_120b'],
+          academic_lab:    ['gpt_oss_120b', 'qwen35_122b', 'llama70b', 'flux2_32b', 'ds_v4_flash']
+        };
+        const order = prefMap[mission] || prefMap.daily_llm;
+        // Prefer measured numbers first
+        for (const mid of order) {
+          if (picked.length >= 2) break;
+          const m = MODEL_MAP[mid];
+          if (m && m.speeds[sys.id] && typeof m.speeds[sys.id].v === 'number') pushModel(m);
+        }
+        // Any other verified measured model for this system
+        if (picked.length < 2) {
+          for (const m of DATA.models) {
+            if (picked.length >= 2) break;
+            if (m.speeds[sys.id] && typeof m.speeds[sys.id].v === 'number') pushModel(m);
+          }
+        }
+        return picked.slice(0, 2);
+      }
+
+      function buildQuoteBrief(rawSys, scored, tco) {
+        const s = STORE.state;
+        const sys = sysL10n(rawSys);
+        const circ = circuitLabel(s.circuit);
+        STORE.flushHash();
+        if (isFa()) {
+          const lines = [
+            `خلاصه‌ی مشخصات و سفارش سخت‌افزار AI محلی (${sys.name})`,
+            `----------------------------------------`,
+            `قیمت خرید پایه: ${fmtUSD(scored.grant.basePrice)}` + (s.faCap > 0 ? ` | هزینه‌ی موثر گرنت (${s.faRate}% F&A، سقف ${fmtK(s.faCap)}): ${fmtUSD(scored.grant.grantCost)}` : ''),
+            `حافظه: ${sys.memGb} GB (${sys.usableMemGb} GB قابل استفاده)${sys.hasEcc ? ' با ECC' : ' بدون ECC'} | پهنای باند: ${sys.bwGbs.toLocaleString()} GB/s`,
+            `توان پایدار BF16: ${sys.sustBf16 ? Math.round(sys.sustBf16) + ' TFLOPS' : 'بدون داده تاییدشده'} | جداسازی چندکاربره: ${isoLabel(rawSys)}`,
+            `مصرف برق: بیکاری ${sys.idleW} W / استنتاج ${sys.llmW} W / اوج ${sys.peakW} W | گرما: ${tco.power.btuPeak.toLocaleString()} BTU/hr | صدا: ~${sys.noiseDba} dBA`,
+            `مدار برق انتخابی: ${circ.label} (${scored.fitsCircuit ? 'سازگار' : 'نیازمند مدار قوی‌تر'})`,
+            `برآورد برق ۳ ساله (${s.hrsPerDay.toFixed(1)}h/d با $${s.kwhRate.toFixed(3)}/kWh): ${fmtUSD(tco.power.dutyCost)} | TCO ناخالص ۳ ساله: ${fmtUSD(tco.grossTco)}`,
+            `گارانتی و پشتیبانی: ${sys.warrLabel} | بار نگهداری: ${sys.sysadmin}`,
+            `سقف آموزش تاییدشده: QLoRA ${sys.trainFit.qlora} · BF16 LoRA ${sys.trainFit.bf16Lora} · Full-FT ${sys.trainFit.fullFt}`,
+            `نکته‌ی کلیدی: ${sys.caveat}`,
+            sys.cli ? `تنظیمات/یادداشت فنی:\n${sys.cli}` : '',
+            `لینک پیکربندی زنده: ${location.href}`
+          ].filter(Boolean);
+          return lines.join('\n');
+        }
+        const lines = [
+          `Local AI Hardware Specification & Procurement Brief — ${sys.name}`,
+          `----------------------------------------`,
+          `Base Price: ${fmtUSD(scored.grant.basePrice)}` + (s.faCap > 0 ? ` | Effective Grant Cost (${s.faRate}% F&A @ ${fmtK(s.faCap)} cap): ${fmtUSD(scored.grant.grantCost)}` : ''),
+          `Memory: ${sys.memGb} GB (${sys.usableMemGb} GB usable)${sys.hasEcc ? ' ECC' : ' non-ECC'} | Effective Bandwidth: ${sys.bwGbs.toLocaleString()} GB/s`,
+          `Sustained Dense BF16: ${sys.sustBf16 ? Math.round(sys.sustBf16) + ' TFLOPS' : 'Unmeasured'} | Multi-User Isolation: ${isoLabel(rawSys)}`,
+          `Power: ${sys.idleW} W idle / ${sys.llmW} W LLM / ${sys.peakW} W peak | Peak Heat: ${tco.power.btuPeak.toLocaleString()} BTU/hr | Acoustics: ~${sys.noiseDba} dBA`,
+          `Target Circuit: ${circ.label} (${scored.fitsCircuit ? 'Passes NEC 80% continuous' : 'Requires higher-capacity circuit'})`,
+          `3-Yr Electricity (${s.hrsPerDay.toFixed(1)}h/d @ $${s.kwhRate.toFixed(3)}/kWh): ${fmtUSD(tco.power.dutyCost)} | 3-Yr Gross TCO: ${fmtUSD(tco.grossTco)}`,
+          `Warranty: ${sys.warrLabel} | Sysadmin Burden: ${sys.sysadmin}`,
+          `Verified Training Ceilings: QLoRA ${sys.trainFit.qlora} · BF16 LoRA ${sys.trainFit.bf16Lora} · Full-FT ${sys.trainFit.fullFt}`,
+          `Key Caveat: ${sys.caveat}`,
+          sys.cli ? `Day-1 Setup / Vendor Quote Notes:\n${sys.cli}` : '',
+          `Live Advisor Link: ${location.href}`
+        ].filter(Boolean);
+        return lines.join('\n');
+      }
 
       function calcTcoFor(sys, cloudId = sys.defaultCloudId) {
         const s = STORE.state;
@@ -3568,11 +3821,29 @@
             penalties.push({ code: 'fa_tax', delta: pen, text: tr('+{tax} MTDC F&A overhead', 'scoreMessages.penFaTax', { tax: ltr(fmtUSD(grant.faTax)) }) });
           }
 
-          const hardPass = !overBudget && !overCircuit && !overNoise && !poBlocked;
+          let fitsModel = true;
+          if (prefs.targetModel && MODEL_MAP[prefs.targetModel]) {
+            const tm = MODEL_MAP[prefs.targetModel];
+            const fit = getModelFit(sys, tm);
+            if (fit && (fit.status === 'oom' || fit.status === 'unsupported')) {
+              fitsModel = false;
+              score -= 42;
+              penalties.push({
+                code: 'model', delta: -42,
+                text: fit.status === 'unsupported'
+                  ? tr('No software support for {model} (requires NVIDIA CUDA)', 'extra.penModelUnsupported', { model: ltr(tm.name) })
+                  : tr('Insufficient memory for {model} (needs ~{gb} GB)', 'extra.penModelOom', { model: ltr(tm.name), gb: tm.sizeGb })
+              });
+            } else if (fit && fit.status === 'measured') {
+              score += 3;
+            }
+          }
+
+          const hardPass = !overBudget && !overCircuit && !overNoise && !poBlocked && fitsModel;
           return {
             sys, score: Math.round(clamp(score, 0, 100)), rawScore: score,
             effectivePrice, grant, sub, penalties,
-            fitsBudget: !overBudget, fitsCircuit: !overCircuit, fitsNoise: !overNoise, hardPass
+            fitsBudget: !overBudget, fitsCircuit: !overCircuit, fitsNoise: !overNoise, fitsModel, hardPass
           };
         }
       };
@@ -3846,6 +4117,7 @@
             halo.setAttribute('r', (r + 4).toFixed(1));
             halo.setAttribute('stroke', isPinned ? 'var(--st-ok)' : isPodium ? 'var(--accent)' : 'none');
             halo.setAttribute('stroke-dasharray', isPinned ? '3 2' : '');
+            g.classList.toggle('is-podium', isPodium);
             const core = g.querySelector('.dot-core');
             core.setAttribute('r', r.toFixed(1));
             core.setAttribute('fill', vendorColor(p.sys.vendor));
@@ -3967,10 +4239,11 @@
         },
 
         topologyDiagram(sys) {
+          const lblFont = isFa() ? 'var(--font-sans)' : 'var(--font-mono)';
           const svg = svgEl('svg', { viewBox: '0 0 300 84', width: '100%', style: 'max-height:86px;', role: 'img', 'aria-label': tr('Cluster wiring topology', 'lens4.topoTitle') });
           const box = (x, y, w, h, lbl, col) => svgEl('g', {}, [
             svgEl('rect', { x, y, width: w, height: h, rx: 5, fill: 'var(--bg-surface)', stroke: col || 'var(--border-strong)', 'stroke-width': 1.5 }),
-            svgEl('text', { x: x + w / 2, y: y + h / 2 + 3.5, 'text-anchor': 'middle', fill: 'var(--ink-primary)', 'font-family': 'var(--font-mono)', 'font-size': 9.5, 'font-weight': 700, text: lbl })
+            svgEl('text', { x: x + w / 2, y: y + h / 2 + 3.5, 'text-anchor': 'middle', fill: 'var(--ink-primary)', 'font-family': lblFont, 'font-size': 9.5, 'font-weight': 700, 'unicode-bidi': 'plaintext', text: lbl })
           ]);
           if (sys.id === 'c_hybrid_3node') {
             svg.appendChild(box(108, 4, 84, 22, '10GbE CRS309', 'var(--accent)'));
@@ -3979,10 +4252,10 @@
               svg.appendChild(box(x, y, 84, 24, l, c));
             });
           } else if (sys.isSingleChassis) {
-            svg.appendChild(box(30, 16, 240, 50, sys.short + ' (PCIe 5.0)', vendorColor(sys.vendor)));
+            svg.appendChild(box(20, 16, 260, 50, tr('{short} (Internal PCIe 5.0)', 'lens4.topoInternalPcie', { short: sys.short }), vendorColor(sys.vendor)));
           } else if (sys.units === 2) {
             svg.appendChild(svgEl('line', { x1: 112, y1: 42, x2: 188, y2: 42, stroke: 'var(--accent)', 'stroke-width': 2.5 }));
-            svg.appendChild(svgEl('text', { x: 150, y: 34, 'text-anchor': 'middle', fill: 'var(--accent-text)', 'font-family': 'var(--font-mono)', 'font-size': 9, 'font-weight': 700, text: sys.vendor === 'apple' ? 'TB5 RDMA' : 'Direct DAC' }));
+            svg.appendChild(svgEl('text', { x: 150, y: 34, 'text-anchor': 'middle', fill: 'var(--accent-text)', 'font-family': lblFont, 'font-size': 9, 'font-weight': 700, 'unicode-bidi': 'plaintext', text: sys.vendor === 'apple' ? 'TB5 RDMA' : tr('Direct DAC', 'extra.directDac') }));
             svg.appendChild(box(16, 26, 96, 32, tr('Node 1', 'lens4.topoNode', { n: 1 }), vendorColor(sys.vendor)));
             svg.appendChild(box(188, 26, 96, 32, tr('Node 2', 'lens4.topoNode', { n: 2 }), vendorColor(sys.vendor)));
           } else if (sys.vendor === 'apple') {
@@ -4114,7 +4387,7 @@
             const sp = model.speeds[id];
             const tps = (sp && typeof sp.v === 'number') ? sp.v : 0;
             const ttfatObj = model.ttfat32k && model.ttfat32k[id];
-            const ttft = SIM.includeTtft ? (ttfatObj ? ttfatObj.ttft : (tps > 100 ? 1.5 : tps > 40 ? 18 : 45)) : 0;
+            const ttft = (SIM.includeTtft && ttfatObj) ? ttfatObj.ttft : 0;
             const totalTime = tps > 0 ? ttft + totalTokens / tps : Infinity;
             return { le, id, tps, ttft, totalTime };
           });
@@ -4178,6 +4451,7 @@
         mission: 'daily_llm',
         budget: 15000,
         circuit: '15a',
+        targetModel: '',
         quietOffice: false,
         multiStudent: false,
         poRequired: false,
@@ -4202,6 +4476,7 @@
         coldLoadGb: 200,
         matrixQuery: '',
         matrixScope: 'all',
+        matrixFitsOnly: false,
         matrixLens: 'specs',
         matrixSortKey: 'score',
         matrixSortDir: 'desc',
@@ -4214,6 +4489,7 @@
 
       const STORE = {
         state: { ...DEFAULT_STATE },
+        _manual: { circuit: false, tco: false, rack: false, rackCircuit: false },
         _raf: null,
         _hashTimer: null,
         _lastTrigger: null,
@@ -4226,19 +4502,29 @@
             if (savedLang === 'fa' || savedLang === 'en') STORE.state.lang = savedLang;
           } catch (_) {}
           STORE.hydrateFromHash();
+          // Default Persian sessions without an explicit #c= to 220-230V/16A (Iran & Europe wall outlet)
+          if (STORE.state.lang === 'fa' && !STORE._manual.circuit && STORE.state.circuit === '15a') {
+            STORE.state.circuit = 'eu_230v';
+            STORE.state.rackCircuit = 'eu_230v';
+          }
           STORE.applyTheme(STORE.state.theme, false);
           STORE.applyLang(STORE.state.lang, { save: false, render: false });
           UI.bindGlobalEvents();
           UI.renderAll();
+          UI.positionTabSlider(true);
           if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => UI.positionTabSlider(true));
+          }
+          if (typeof ResizeObserver !== 'undefined') {
+            const tl = document.getElementById('lens-tablist');
+            if (tl) new ResizeObserver(() => UI.positionTabSlider(true)).observe(tl);
           }
           window.addEventListener('hashchange', () => {
             const prevLang = STORE.state.lang;
             STORE.hydrateFromHash();
             STORE.applyLang(STORE.state.lang, { save: false, render: false, force: STORE.state.lang !== prevLang });
             UI.renderAll();
-            requestAnimationFrame(() => UI.positionTabSlider(true));
+            UI.positionTabSlider(true);
           });
           window.addEventListener('themechange', () => {
             const hostLight = document.documentElement.classList.contains('light');
@@ -4272,12 +4558,23 @@
           if (changed) {
             SIM.stop();
             hideFloatTip();
+            if (!STORE._manual.circuit) {
+              if (next === 'fa' && STORE.state.circuit === '15a') {
+                STORE.state.circuit = 'eu_230v';
+                if (!STORE._manual.rackCircuit) STORE.state.rackCircuit = 'eu_230v';
+                if (render) showToast(I18N_FA.extra.faOutletToast);
+              } else if (next === 'en' && STORE.state.circuit === 'eu_230v') {
+                STORE.state.circuit = '15a';
+                if (!STORE._manual.rackCircuit) STORE.state.rackCircuit = '15a';
+              }
+            }
             UI.invalidateLocalizedCaches();
           }
           UI.applyStaticI18n();
           if (render) {
             STORE.scheduleHashWrite();
             UI.renderAll();
+            UI.positionTabSlider(true);
             requestAnimationFrame(() => UI.positionTabSlider(true));
           }
         },
@@ -4296,12 +4593,14 @@
           const p = new URLSearchParams(raw);
           const s = STORE.state;
           const pick = (k, allowed) => { const v = p.get(k); return allowed.includes(v) ? v : null; };
-          const num = (k, lo, hi) => { const v = Number(p.get(k)); return Number.isFinite(v) ? clamp(v, lo, hi) : null; };
+          const num = (k, lo, hi) => { if (!p.has(k)) return null; const v = Number(p.get(k)); return Number.isFinite(v) ? clamp(v, lo, hi) : null; };
           const l = pick('l', ['en', 'fa']); if (l) s.lang = l;
           const t = pick('t', ['tradeoff', 'models', 'tco', 'racks', 'matrix']); if (t) s.tab = t;
           const m = pick('m', Object.keys(MISSION_WEIGHTS)); if (m) s.mission = m;
           const b = num('b', 2500, 200000); if (b !== null) s.budget = b;
-          const c = pick('c', Object.keys(DATA.circuits)); if (c) s.circuit = c;
+          const c = pick('c', Object.keys(DATA.circuits));
+          if (c) { s.circuit = c; s.rackCircuit = c; STORE._manual.circuit = true; }
+          const tm = p.get('tm'); if (tm && MODEL_MAP[tm]) s.targetModel = tm;
           if (p.has('q'))  s.quietOffice = p.get('q') === '1';
           if (p.has('ms')) s.multiStudent = p.get('ms') === '1';
           if (p.has('po')) s.poRequired = p.get('po') === '1';
@@ -4309,35 +4608,38 @@
           const fr = num('fr', 0, 70); if (fr !== null) s.faRate = Math.round(fr);
           if (s.faCap > 0 || s.poRequired) s.audience = 'uni';
           const h = num('h', 0.5, 24); if (h !== null) s.hrsPerDay = h;
-          const k = num('k', 0.05, 0.60); if (k !== null) s.kwhRate = k;
+          const k = num('k', 0.01, 0.60); if (k !== null) s.kwhRate = k;
           const mod = p.get('mod'); if (mod && MODEL_MAP[mod]) s.selectedModelId = mod;
-          const rk = p.get('rk'); if (rk && SYS_MAP[rk]) s.rackId = rk;
+          const rk = p.get('rk'); if (rk && SYS_MAP[rk]) { s.rackId = rk; STORE._manual.rack = true; }
           const cmp = p.get('cmp');
           if (cmp !== null) s.compareIds = cmp.split(',').filter(id => Boolean(SYS_MAP[id])).slice(0, 4);
         },
+        flushHash() {
+          clearTimeout(STORE._hashTimer);
+          const s = STORE.state, d = DEFAULT_STATE, p = new URLSearchParams();
+          if (s.lang !== d.lang) p.set('l', s.lang);
+          if (s.tab !== d.tab) p.set('t', s.tab);
+          if (s.mission !== d.mission) p.set('m', s.mission);
+          if (s.budget !== d.budget) p.set('b', String(s.budget));
+          if (s.circuit !== d.circuit) p.set('c', s.circuit);
+          if (s.targetModel) p.set('tm', s.targetModel);
+          if (s.quietOffice) p.set('q', '1');
+          if (s.multiStudent) p.set('ms', '1');
+          if (s.poRequired) p.set('po', '1');
+          if (s.faCap !== d.faCap) p.set('fc', String(s.faCap));
+          if (s.faRate !== d.faRate) p.set('fr', String(s.faRate));
+          if (Math.abs(s.hrsPerDay - d.hrsPerDay) > 0.05) p.set('h', s.hrsPerDay.toFixed(1));
+          if (Math.abs(s.kwhRate - d.kwhRate) > 0.002) p.set('k', s.kwhRate.toFixed(3));
+          if (s.selectedModelId !== d.selectedModelId) p.set('mod', s.selectedModelId);
+          if (s.rackId !== d.rackId) p.set('rk', s.rackId);
+          if (s.compareIds.join(',') !== d.compareIds.join(',')) p.set('cmp', s.compareIds.join(','));
+          const hash = p.toString();
+          try { history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search); }
+          catch (_) { try { if (hash) location.hash = hash; } catch (__) {} }
+        },
         scheduleHashWrite() {
           clearTimeout(STORE._hashTimer);
-          STORE._hashTimer = setTimeout(() => {
-            const s = STORE.state, d = DEFAULT_STATE, p = new URLSearchParams();
-            if (s.lang !== d.lang) p.set('l', s.lang);
-            if (s.tab !== d.tab) p.set('t', s.tab);
-            if (s.mission !== d.mission) p.set('m', s.mission);
-            if (s.budget !== d.budget) p.set('b', String(s.budget));
-            if (s.circuit !== d.circuit) p.set('c', s.circuit);
-            if (s.quietOffice) p.set('q', '1');
-            if (s.multiStudent) p.set('ms', '1');
-            if (s.poRequired) p.set('po', '1');
-            if (s.faCap !== d.faCap) p.set('fc', String(s.faCap));
-            if (s.faRate !== d.faRate) p.set('fr', String(s.faRate));
-            if (Math.abs(s.hrsPerDay - d.hrsPerDay) > 0.05) p.set('h', s.hrsPerDay.toFixed(1));
-            if (Math.abs(s.kwhRate - d.kwhRate) > 0.002) p.set('k', s.kwhRate.toFixed(3));
-            if (s.selectedModelId !== d.selectedModelId) p.set('mod', s.selectedModelId);
-            if (s.rackId !== d.rackId) p.set('rk', s.rackId);
-            if (s.compareIds.join(',') !== d.compareIds.join(',')) p.set('cmp', s.compareIds.join(','));
-            const hash = p.toString();
-            try { history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search); }
-            catch (_) { try { if (hash) location.hash = hash; } catch (__) {} }
-          }, 120);
+          STORE._hashTimer = setTimeout(() => STORE.flushHash(), 120);
         }
       };
 
@@ -4463,9 +4765,33 @@
           setTxt('step1-label', '1 · Primary Workload Mission', 'hero.step1Mission');
           setAttr('mission-grid', 'aria-label', 'Primary workload mission', 'meta.aria.mission');
           setAttr('budget-slider', 'aria-label', 'Maximum hardware budget', 'meta.aria.budgetSlider');
-          setTxt('step3-label', '3 · Real-World Constraints', 'hero.step3Constraints');
+          setTxt('step3-label', '3 · Environment, Target Model & Rules', 'hero.step3Constraints');
+          setTxt('circuit-select-lbl', 'Wall Outlet / Circuit', 'extra.outletLabel');
+          setTxt('target-model-lbl', 'Must-Run Model (Optional)', 'extra.targetModelLabel');
+          setTxt('explorer-bridge-txt', 'Deep-Dive Explorer · Auto-synced to your active filters & Top 3', 'extra.explorerBridge');
+          setTxt('explorer-bridge-hint', 'Keys 1–5 · G Glossary', 'extra.explorerKeys');
 
-          // Constraint chips (preserving .gloss hover triggers)
+          // Rebuild Outlet & Target Model dropdowns in current language
+          const cSel = document.getElementById('circuit-select');
+          if (cSel) {
+            cSel.textContent = '';
+            Object.values(DATA.circuits).forEach(ci => {
+              const loc = circuitLabel(ci.id);
+              cSel.appendChild(el('option', { value: ci.id, text: `${loc.label} · ${ci.limitW.toLocaleString()} W` }));
+            });
+            cSel.value = STORE.state.circuit;
+          }
+          const mSel = document.getElementById('target-model-select');
+          if (mSel) {
+            mSel.textContent = '';
+            mSel.appendChild(el('option', { value: '', text: tr('Any model (no filter)', 'extra.anyModel') }));
+            DATA.models.forEach(rawM => {
+              mSel.appendChild(el('option', { value: rawM.id, text: `${rawM.name} (~${rawM.sizeGb} GB)` }));
+            });
+            mSel.value = STORE.state.targetModel || '';
+          }
+
+          // Constraint chips (preserving .gloss hover/tap triggers)
           const setChipHtml = (id, parts) => {
             const n = document.getElementById(id);
             if (!n) return;
@@ -4473,20 +4799,16 @@
             parts.forEach(p => n.appendChild(typeof p === 'string' ? document.createTextNode(p) : p));
           };
           setChipHtml('chip-fa-txt', [
-            tr('University Grant ', 'hero.chipFaLead') + (fa ? ' ' : ''),
-            el('span', { class: 'gloss', dataset: { term: 'FA' }, text: 'F&A' })
+            tr('U.S. Grant ', 'hero.chipFaLead') + (fa ? ' ' : ''),
+            el('span', { class: 'gloss', tabindex: '0', dataset: { term: 'FA' }, text: 'F&A' })
           ]);
-          setChipHtml('chip-15a-txt', fa
-            ? ['پریز ', el('bdi', { dir: 'ltr', text: '15A (≤1,440 W)' })]
-            : ['Std 15A Plug (', el('bdi', { dir: 'ltr', text: '≤1,440 W' }), ')']
-          );
           setChipHtml('chip-quiet-txt', fa
             ? ['دفتر آرام (', el('bdi', { dir: 'ltr', text: '≤42 dBA' }), ')']
             : ['Quiet Office (', el('bdi', { dir: 'ltr', text: '≤42 dBA' }), ')']
           );
           setChipHtml('chip-mig-txt', [
             tr('Multi-Student ', 'hero.chipMigLead') + (fa ? ' ' : ''),
-            el('span', { class: 'gloss', dataset: { term: 'MIG' }, text: 'MIG' }),
+            el('span', { class: 'gloss', tabindex: '0', dataset: { term: 'MIG' }, text: 'MIG' }),
             ' / Slurm'
           ]);
           setChipHtml('chip-eu-txt', fa
@@ -4532,6 +4854,18 @@
           const s = STORE.state;
           const d = UI.derive();
           UI._derived = d;
+
+          // Auto-sync Explorer Lenses to active Top-3 picks unless manually overridden
+          if (!STORE._manual.tco && d.top3.length >= 2) {
+            s.tcoSysA = d.top3[0].sys.id;
+            s.tcoSysB = d.top3[1].sys.id;
+            s.cloudId = d.top3[0].sys.defaultCloudId;
+          }
+          if (!STORE._manual.rackCircuit) s.rackCircuit = s.circuit;
+          if (!STORE._manual.rack) {
+            const topCluster = d.passing.find(r => r.sys.scope === 'cluster') || d.ranked.find(r => r.sys.scope === 'cluster');
+            if (topCluster) s.rackId = topCluster.sys.id;
+          }
 
           document.getElementById('mode-tech').setAttribute('aria-pressed', String(s.audience === 'tech'));
           document.getElementById('mode-uni').setAttribute('aria-pressed', String(s.audience === 'uni'));
@@ -4618,9 +4952,16 @@
 
           const ticks = document.getElementById('budget-ticks');
           if (!ticks.childElementCount) {
-            [[3000, '$3k', false], [6000, '$6k', true], [10000, '$10k*', false], [15000, '$15k', false], [25000, '$25k', true], [45000, '$45k', false], [100000, '$100k', true], [200000, '$200k', false]].forEach(([val, lbl, hideSm]) => {
-              const cls = 'tick-btn' + (val === 10000 ? ' highlight' : '') + (hideSm ? ' tick-hide-sm' : '');
-              const tb = el('button', { type: 'button', class: cls, text: lbl, title: val === 10000 ? '$10,000 OMB F&A Cap' : undefined, dataset: { val } });
+            [[2500, '$2.5k', false], [10000, '$10k*', false], [15000, '$15k', false], [25000, '$25k', true], [45000, '$45k', false], [100000, '$100k', true], [200000, '$200k', false]].forEach(([val, lbl, hideSm], ti, arr) => {
+              const pos = budgetToSlider(val) / 1000;
+              const edge = ti === 0 ? ' edge-start' : ti === arr.length - 1 ? ' edge-end' : '';
+              const cls = 'tick-btn' + edge + (val === 10000 ? ' highlight' : '') + (hideSm ? ' tick-hide-sm' : '');
+              const tb = el('button', {
+                type: 'button', class: cls, text: lbl,
+                style: { left: `calc(9px + (100% - 18px) * ${pos.toFixed(4)})` },
+                title: val === 10000 ? tr('$10,000 U.S. OMB F&A Cap', 'extra.ombTickTip') : undefined,
+                dataset: { val }
+              });
               tb.onclick = () => STORE.dispatch({ budget: val });
               ticks.appendChild(tb);
             });
@@ -4649,8 +4990,11 @@
             sh.appendChild(jb);
           } else sh.hidden = true;
 
+          const cSel = document.getElementById('circuit-select');
+          if (cSel) cSel.value = s.circuit;
+          const mSel = document.getElementById('target-model-select');
+          if (mSel) { mSel.value = s.targetModel || ''; mSel.classList.toggle('active-filter', Boolean(s.targetModel)); }
           document.getElementById('chip-fa').setAttribute('aria-pressed', String(s.faCap > 0));
-          document.getElementById('chip-15a').setAttribute('aria-pressed', String(s.circuit === '15a'));
           document.getElementById('chip-quiet').setAttribute('aria-pressed', String(s.quietOffice));
           document.getElementById('chip-mig').setAttribute('aria-pressed', String(s.multiStudent));
           document.getElementById('chip-eu').setAttribute('aria-pressed', String(s.kwhRate >= 0.25));
@@ -4663,9 +5007,34 @@
         },
 
         renderPodium(d) {
+          const head = document.getElementById('podium-header');
           const grid = document.getElementById('podium-grid');
           grid.textContent = '';
           const s = STORE.state;
+
+          // Verdict Header + 1-Click Compare Top 3
+          if (head) {
+            head.textContent = '';
+            const mObj = missionL10n(DATA.missions.find(m => m.id === s.mission) || DATA.missions[0]);
+            const vLeft = el('div', { class: 'podium-verdict' }, [
+              el('span', { text: tr('Top 3 for {mission} · {passing} of 37 fit', 'extra.podiumVerdict', { mission: mObj.name, passing: d.passing.length }) })
+            ]);
+            if (s.targetModel && MODEL_MAP[s.targetModel]) {
+              const tm = MODEL_MAP[s.targetModel];
+              const badge = el('button', { type: 'button', class: 'status-pill st-ok', title: tr('Clear model filter', 'extra.fixClearModel', { model: tm.name }), text: tr('Model: {model}', 'extra.podiumVerdictModel', { model: ltr(tm.name) }) + ' ×' });
+              badge.onclick = () => STORE.dispatch({ targetModel: '' });
+              vLeft.appendChild(badge);
+            }
+            const cmpTop3 = el('button', { type: 'button', class: 'btn btn-sm btn-primary' }, [
+              tr('Compare Top 3', 'extra.btnCompareTop3'), ' ', dirArrow()
+            ]);
+            cmpTop3.onclick = (ev) => {
+              STORE._lastTrigger = ev.currentTarget;
+              STORE.dispatch({ compareIds: d.top3.map(x => x.sys.id), modalType: 'compare' });
+            };
+            head.appendChild(vLeft);
+            head.appendChild(cmpTop3);
+          }
 
           if (d.passing.length === 0) {
             const closest = d.ranked[0];
@@ -4680,8 +5049,9 @@
               actions.appendChild(b1);
             }
             if (!closest.fitsCircuit && s.circuit === '15a') {
-              const b2 = el('button', { type: 'button', class: 'btn btn-sm', text: tr('Allow 20A Circuit (1,920 W)', 'podium.fixAllow20a') });
-              b2.onclick = () => STORE.dispatch({ circuit: '20a' });
+              const targetCirc = isFa() ? 'eu_230v' : '20a';
+              const b2 = el('button', { type: 'button', class: 'btn btn-sm', text: isFa() ? tr('Allow 220–230V (2,760 W)', 'extra.fixAllow230v') : tr('Allow 20A Circuit (1,920 W)', 'podium.fixAllow20a') });
+              b2.onclick = () => { STORE._manual.circuit = true; STORE.dispatch({ circuit: targetCirc }); };
               actions.appendChild(b2);
             }
             if (s.quietOffice && !closest.fitsNoise) {
@@ -4694,11 +5064,25 @@
               b4.onclick = () => STORE.dispatch({ poRequired: false });
               actions.appendChild(b4);
             }
+            if (s.targetModel && !closest.fitsModel && MODEL_MAP[s.targetModel]) {
+              const b5 = el('button', { type: 'button', class: 'btn btn-sm', text: tr('Clear {model} Filter', 'extra.fixClearModel', { model: ltr(MODEL_MAP[s.targetModel].name) }) });
+              b5.onclick = () => STORE.dispatch({ targetModel: '' });
+              actions.appendChild(b5);
+            }
             box.appendChild(actions);
             grid.appendChild(box);
           }
 
           const labels = isFa() ? I18N_FA.podium.ranks : ['#1 Match', '#2 Runner-Up', '#3 Alternative'];
+          const w = MISSION_WEIGHTS[s.mission] || MISSION_WEIGHTS.daily_llm;
+          const first = d.top3[0], second = d.top3[1];
+
+          // Cross-highlight helper (zero re-render)
+          const setHoverSync = (id, on) => {
+            document.querySelectorAll(`.plot-node[data-id="${id}"]`).forEach(n => n.classList.toggle('hover-sync', on));
+            document.querySelectorAll(`#matrix-table-wrap tr[data-id="${id}"]`).forEach(n => n.classList.toggle('hover-sync', on));
+          };
+
           d.top3.forEach((item, idx) => {
             const sys = sysL10n(item.sys);
             const tco = calcTcoFor(item.sys);
@@ -4733,15 +5117,96 @@
               priceChildren.push(el('div', { class: 'price-sub', text: subTxt }));
             }
 
-            // Clean inline mono telemetry strip (replaces noisy nested pill boxes)
             const specs = [
               sys.memGb + ' GB' + (sys.hasEcc ? ' ECC' : ''),
               sys.bwGbs.toLocaleString() + ' GB/s',
-              sys.sustBf16 ? Math.round(sys.sustBf16) + ' TF BF16' : 'Open ISA',
+              sys.sustBf16 ? Math.round(sys.sustBf16) + ' TF BF16' : tr('Open ISA', 'podium.openIsa'),
               sys.peakW + ' W · ' + sys.noiseDba + ' dBA'
             ];
             if (sys.migSlices > 0) specs.push(sys.migSlices + '× MIG');
             priceChildren.push(el('div', { class: 'spec-line', text: specs.join(' · ') }));
+
+            // Verified "Fast Models" clickable chips directly on Podium card
+            const modChips = pickPodiumModels(item.sys, s.mission, s.targetModel);
+            const fitRow = el('div', { class: 'model-fit-row' });
+            modChips.forEach(({ model, fit }) => {
+              let chipTxt = '';
+              let cls = 'model-fit-chip';
+              if (fit.status === 'measured') {
+                const vStr = fit.v >= 100 ? Math.round(fit.v) : fit.v.toFixed(1);
+                chipTxt = `${ltr(model.name.split(' ')[0])} · ${ltr(vStr + ' ' + model.unit)}`;
+                cls += ' fast';
+              } else if (fit.status === 'oom' || fit.status === 'unsupported') {
+                chipTxt = `${ltr(model.name.split(' ')[0])} · ${tr('OOM', 'status.oom')}`;
+                cls += ' oom';
+              } else {
+                chipTxt = `${ltr(model.name.split(' ')[0])} · ${tr('Fits RAM', 'drawer.compatFits')}`;
+              }
+              const mb = el('button', { type: 'button', class: cls, title: model.name, text: chipTxt });
+              mb.onclick = () => {
+                SIM.stop();
+                const validSim = model.speeds[sys.id] && typeof model.speeds[sys.id].v === 'number';
+                SIM.lanes = validSim ? [sys.id, ...model.simDefaults.filter(x => x !== sys.id)].slice(0, 3) : [...model.simDefaults];
+                STORE.dispatch({ tab: 'models', selectedModelId: model.id, modelCat: 'all', modelMetricMode: 'decode' });
+                const nav = document.getElementById('lens-nav-wrap');
+                if (nav) nav.scrollIntoView({ behavior: REDUCED_MOTION() ? 'auto' : 'smooth', block: 'start' });
+              };
+              fitRow.appendChild(mb);
+            });
+            if (fitRow.childElementCount < 2 && sys.trainFit && sys.trainFit.qlora) {
+              fitRow.appendChild(el('span', { class: 'model-fit-chip', text: `QLoRA · ${sys.trainFit.qlora}` }));
+            }
+            if (fitRow.childElementCount) priceChildren.push(fitRow);
+
+            // Why #1 Won bar OR Runner-Up relative deltas vs #1
+            let compareStrip = null;
+            if (idx === 0 && second) {
+              let bestK = null, bestDiff = -Infinity;
+              for (const [k, wt] of Object.entries(w)) {
+                if (wt <= 0) continue;
+                const diff = (item.sub[k] - second.sub[k]) * wt;
+                if (diff > bestDiff) { bestDiff = diff; bestK = k; }
+              }
+              if (s.faCap > 0 && item.grant.faTax === 0 && second.grant.faTax > 0) {
+                compareStrip = el('div', { class: 'win-edge', text: tr('Edge over #2: F&A-exempt under U.S. OMB cap', 'extra.leadsFa') });
+              } else if (bestK && bestDiff > 1.2) {
+                compareStrip = el('div', { class: 'win-edge', text: tr('Leads #2 on {metric} ({v1} vs {v2})', 'extra.leadsOn', { metric: subScoreName(bestK), v1: Math.round(item.sub[bestK]), v2: Math.round(second.sub[bestK]) }) });
+              }
+            } else if (idx > 0 && first) {
+              const deltas = [];
+              const dPrice = item.effectivePrice - first.effectivePrice;
+              if (dPrice <= -500) deltas.push({ txt: tr('{d} cheaper', 'extra.deltaCheaper', { d: fmtK(-dPrice) }), pos: true });
+              else if (dPrice >= 1500) deltas.push({ txt: tr('+{d}', 'extra.deltaPricier', { d: fmtK(dPrice) }), pos: false });
+              if (item.sys.usableMemGb >= first.sys.usableMemGb * 1.45) {
+                deltas.push({ txt: tr('{x}× RAM', 'extra.deltaMoreRam', { x: (item.sys.usableMemGb / first.sys.usableMemGb).toFixed(1).replace(/\.0$/, '') }), pos: true });
+              }
+              if (first.sys.noiseDba - item.sys.noiseDba >= 5) {
+                deltas.push({ txt: tr('−{d} dBA quieter', 'extra.deltaQuieter', { d: first.sys.noiseDba - item.sys.noiseDba }), pos: true });
+              }
+              if (deltas.length) {
+                compareStrip = el('div', { class: 'delta-chips' }, deltas.slice(0, 2).map(dl => el('span', { class: 'delta-chip' + (dl.pos ? ' pos' : ''), text: dl.txt })));
+              }
+            }
+
+            // Interactive Score Ring Button (hover/focus breakdown + click opens Drawer)
+            const ringBtn = el('button', { type: 'button', class: 'fit-ring-btn', 'aria-label': tr('Match score {score} out of 100', 'meta.aria.matchScore', { score: item.score }) }, [
+              CHARTS.fitRing(item.score, 46)
+            ]);
+            const showRingBreakdown = (ev) => {
+              const topDims = Object.entries(w)
+                .filter(([, wt]) => wt > 0)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4)
+                .map(([k, wt]) => `${subScoreName(k)} (${Math.round(wt * 100)}%): ${Math.round(item.sub[k])}/100`);
+              if (item.penalties.length) topDims.push(tr('Penalties: ', 'drawer.penaltiesLabel') + (isFa() ? ': ' : '') + item.penalties.map(p => p.text).join(' · '));
+              topDims.push(tr('Click to inspect full breakdown', 'extra.ringTipHint'));
+              showFloatTip(ev, `${sys.short} · ${item.score}/100`, topDims);
+            };
+            ringBtn.onmouseenter = showRingBreakdown;
+            ringBtn.onfocus = (ev) => { const r = ringBtn.getBoundingClientRect(); showRingBreakdown({ clientX: r.left, clientY: r.bottom }); };
+            ringBtn.onmouseleave = hideFloatTip;
+            ringBtn.onblur = hideFloatTip;
+            ringBtn.onclick = (ev) => { hideFloatTip(); STORE._lastTrigger = ev.currentTarget; STORE.dispatch({ drawerId: sys.id }); };
 
             const wins = [...sys.wins.slice(0, 2)];
             if (item.grant.warning && item.grant.warning.type === 'safe_exempt') wins[0] = item.grant.warning.text;
@@ -4749,7 +5214,7 @@
             const caveatText = (item.grant.warning && item.grant.warning.type !== 'safe_exempt')
               ? item.grant.warning.text
               : (item.penalties.length ? item.penalties[0].text + (isFa() ? '؛ ' : ' — ') + sys.caveat : sys.caveat);
-            const caveatDanger = !item.fitsCircuit || (item.grant.warning && item.grant.warning.type !== 'safe_exempt');
+            const caveatDanger = !item.fitsCircuit || !item.fitsModel || (item.grant.warning && item.grant.warning.type !== 'safe_exempt');
 
             const pinBtn = el('button', { type: 'button', class: 'btn btn-sm pin-btn' + (isPinned ? ' pinned' : ''), text: isPinned ? tr('✓ Pinned', 'podium.btnPinned') : tr('+ Compare', 'podium.btnCompareAdd') });
             pinBtn.onclick = () => togglePin(sys.id);
@@ -4758,7 +5223,7 @@
             ]);
             inspBtn.onclick = (ev) => { STORE._lastTrigger = ev.currentTarget; STORE.dispatch({ drawerId: sys.id }); };
 
-            const card = el('article', { class: 'podium-card enter' + (idx === 0 ? ' rank-1' : '') }, [
+            const card = el('article', { class: 'podium-card enter' + (idx === 0 ? ' rank-1' : ''), dataset: { id: sys.id } }, [
               el('div', { class: 'podium-top' }, [
                 el('div', { style: { minWidth: '0' } }, [
                   el('div', { class: 'rank-pill', text: labels[idx] }),
@@ -4769,13 +5234,16 @@
                     el('span', { text: '· ' + sys.sysadmin })
                   ])
                 ]),
-                CHARTS.fitRing(item.score, 46)
+                ringBtn
               ]),
+              compareStrip,
               el('div', { class: 'telemetry-well' }, priceChildren),
               el('ul', { class: 'wins-list' }, wins.map(w => el('li', { text: w }))),
               el('div', { class: 'caveat-box' + (caveatDanger ? ' danger' : ''), text: caveatText }),
               el('div', { class: 'card-footer' }, [pinBtn, inspBtn])
             ]);
+            card.onmouseenter = () => setHoverSync(sys.id, true);
+            card.onmouseleave = () => setHoverSync(sys.id, false);
             grid.appendChild(card);
           });
         },
@@ -4801,11 +5269,12 @@
           const active = list && list.querySelector('.lens-tab[aria-selected="true"]');
           const first = list && list.querySelector('.lens-tab');
           if (!list || !slider || !active || !first) return;
+          const aR = active.getBoundingClientRect();
+          const fR = first.getBoundingClientRect();
+          if (aR.width <= 0) return;
           const cs = getComputedStyle(list);
           const isRtl = cs.direction === 'rtl';
           const padStart = parseFloat(cs.paddingInlineStart) || 4;
-          const aR = active.getBoundingClientRect();
-          const fR = first.getBoundingClientRect();
           const x = isRtl ? (aR.right - fR.right) - padStart : (aR.left - fR.left) + padStart;
           if (immediate) slider.style.transition = 'none';
           slider.style.width = aR.width.toFixed(2) + 'px';
@@ -5093,13 +5562,13 @@
           const spdBtn = el('button', { type: 'button', class: 'btn btn-sm', text: SIM.speedMult === 1 ? tr('1× Real-Time', 'lens2.speed1x') : tr('4× Preview', 'lens2.speed4x') });
           const leftCtrl = el('div', { class: 'pill-group' }, [runBtn, rstBtn, spdBtn]);
 
-          if (model.cat === 'llm' || model.cat === 'moe') {
+          if (model.ttfat32k) {
             const ttftLbl = el('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', cursor: 'pointer' } }, [
               el('input', { type: 'checkbox', checked: SIM.includeTtft }), tr('+ 32K TTFT', 'lens2.chkTtft')
             ]);
             ttftLbl.querySelector('input').onchange = (e) => { SIM.includeTtft = e.target.checked; SIM.reset(simBox); };
             leftCtrl.appendChild(ttftLbl);
-          }
+          } else { SIM.includeTtft = false; }
           simCtrl.appendChild(el('span', {
             class: 'micro-label',
             text: model.cat === 'media' ? tr('Live 3-Lane Denoising Race', 'lens2.simTitleMedia')
@@ -5233,14 +5702,14 @@
               ])
             ]);
             const kBtns = el('div', { class: 'pill-group', id: 'tco-kwh-btns' });
-            const kLbls = isFa() ? I18N_FA.lens3.elecBtns.map(fixFaBidi) : ['US Comm $0.14', 'US Avg $0.182', 'EU $0.300'];
-            [0.140, 0.182, 0.300].forEach((v, i) => {
+            const kLbls = isFa() ? I18N_FA.lens3.elecBtns.map(fixFaBidi) : ['Iran $0.02', 'US Comm $0.14', 'US Avg $0.182', 'EU $0.300'];
+            [0.020, 0.140, 0.182, 0.300].forEach((v, i) => {
               const b = el('button', { type: 'button', class: 'btn btn-sm', dataset: { v }, text: kLbls[i] });
               b.onclick = () => STORE.dispatch({ kwhRate: v });
               kBtns.appendChild(b);
             });
             g2.appendChild(kBtns);
-            const kSl = el('input', { type: 'range', id: 'tco-kwh-sl', class: 'lab-slider', min: 0.08, max: 0.50, step: 0.01, value: s.kwhRate, 'aria-label': tr('Custom electricity rate', 'meta.aria.kwhRate') });
+            const kSl = el('input', { type: 'range', id: 'tco-kwh-sl', class: 'lab-slider', min: 0.01, max: 0.50, step: 0.01, value: s.kwhRate, 'aria-label': tr('Custom electricity rate', 'meta.aria.kwhRate') });
             kSl.oninput = (e) => STORE.dispatch({ kwhRate: Number(e.target.value) });
             g2.appendChild(kSl);
             ctrl.appendChild(g2);
@@ -5316,17 +5785,18 @@
 
           const leftCol = el('div', { class: 'stack-14' });
           const pickRow = el('div', { class: 'pill-group' });
-          const mkSel = (lbl, val, list, onCh) => el('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', fontWeight: '600' } }, [
+          const cloudDisplayName = (c) => (isFa() && I18N_FA.lens3.cloudNames[c.id]) ? I18N_FA.lens3.cloudNames[c.id] : c.name;
+          const mkSel = (lbl, val, list, onCh, isCloud = false) => el('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', fontWeight: '600' } }, [
             lbl,
             (() => {
-              const sel = el('select', { class: 'mini-select ltr' }, list.map(x => el('option', { value: x.id, selected: x.id === val, text: x.short || x.name })));
+              const sel = el('select', { class: 'mini-select ltr' }, list.map(x => el('option', { value: x.id, selected: x.id === val, text: isCloud ? cloudDisplayName(x) : (x.short || x.name) })));
               sel.onchange = (e) => onCh(e.target.value);
               return sel;
             })()
           ]);
-          pickRow.appendChild(mkSel(tr('Local A:', 'lens3.localA'), sysA.id, DATA.systems, id => STORE.dispatch({ tcoSysA: id, cloudId: SYS_MAP[id].defaultCloudId })));
-          pickRow.appendChild(mkSel(tr('Local B:', 'lens3.localB'), sysB.id, DATA.systems, id => STORE.dispatch({ tcoSysB: id })));
-          pickRow.appendChild(mkSel(tr('vs. Cloud:', 'lens3.vsCloud'), cloud.id, DATA.cloudRates, id => STORE.dispatch({ cloudId: id })));
+          pickRow.appendChild(mkSel(tr('Local A:', 'lens3.localA'), sysA.id, DATA.systems, id => { STORE._manual.tco = true; STORE.dispatch({ tcoSysA: id, cloudId: SYS_MAP[id].defaultCloudId }); }));
+          pickRow.appendChild(mkSel(tr('Local B:', 'lens3.localB'), sysB.id, DATA.systems, id => { STORE._manual.tco = true; STORE.dispatch({ tcoSysB: id }); }));
+          pickRow.appendChild(mkSel(tr('vs. Cloud:', 'lens3.vsCloud'), cloud.id, DATA.cloudRates, id => { STORE._manual.tco = true; STORE.dispatch({ cloudId: id }); }, true));
           leftCol.appendChild(pickRow);
 
           const chartBox = el('div', { class: 'chart-frame' });
@@ -5336,16 +5806,19 @@
           const userH = Math.round(DAYS_3YR * s.hrsPerDay);
           const cloudAtUser = Math.round(tcoA.cloudCostAtH(userH));
           const deltaA = cloudAtUser - tcoA.grossTco;
+          const netSub = (t) => (s.tcoNetMode && t.hasSalvage)
+            ? tr('Net after resale: {lo}–{hi}', 'extra.netRangeSub', { lo: ltr(fmtUSD(t.netTcoLo)), hi: ltr(fmtUSD(t.netTcoHi)) })
+            : tr('Power: {duty} (Idle: {idle})', 'lens3.powerDetail', { duty: ltr(fmtUSD(t.power.dutyCost)), idle: ltr(fmtUSD(t.power.idleOnlyCost)) });
           leftCol.appendChild(el('div', { class: 'kv-grid-3' }, [
             el('div', { class: 'kv-well' }, [
               el('div', { class: 'k', text: tr('System A 3-Yr Gross', 'lens3.sysAGross') }),
-              el('div', { class: 'v num', style: { color: 'var(--accent-text)' }, text: fmtUSD(tcoA.grossTco) }),
-              el('div', { style: { fontSize: '11px', color: 'var(--ink-muted)' }, text: tr('Power: {duty} (Idle: {idle})', 'lens3.powerDetail', { duty: ltr(fmtUSD(tcoA.power.dutyCost)), idle: ltr(fmtUSD(tcoA.power.idleOnlyCost)) }) })
+              el('div', { class: 'v num', style: { color: 'var(--accent-text)' }, text: (s.tcoNetMode && tcoA.netMid !== null) ? fmtUSD(tcoA.netMid) : fmtUSD(tcoA.grossTco) }),
+              el('div', { style: { fontSize: '11px', color: 'var(--ink-muted)' }, text: netSub(tcoA) })
             ]),
             el('div', { class: 'kv-well' }, [
               el('div', { class: 'k', text: tr('System B 3-Yr Gross', 'lens3.sysBGross') }),
-              el('div', { class: 'v num', style: { color: 'var(--v-apple-txt)' }, text: fmtUSD(tcoB.grossTco) }),
-              el('div', { style: { fontSize: '11px', color: 'var(--ink-muted)' }, text: tr('Power: {duty} (Idle: {idle})', 'lens3.powerDetail', { duty: ltr(fmtUSD(tcoB.power.dutyCost)), idle: ltr(fmtUSD(tcoB.power.idleOnlyCost)) }) })
+              el('div', { class: 'v num', style: { color: 'var(--v-apple-txt)' }, text: (s.tcoNetMode && tcoB.netMid !== null) ? fmtUSD(tcoB.netMid) : fmtUSD(tcoB.grossTco) }),
+              el('div', { style: { fontSize: '11px', color: 'var(--ink-muted)' }, text: netSub(tcoB) })
             ]),
             el('div', { class: 'kv-well' }, [
               el('div', { class: 'k', text: tr('3-Yr Cloud ({h}h/d)', 'lens3.cloud3yr', { h: s.hrsPerDay.toFixed(1) }) }),
@@ -5359,20 +5832,22 @@
             el('span', { class: 'micro-label', text: s.tcoNetMode ? tr('Net 3-Yr TCO (Less Resale Salvage)', 'lens3.stackedTitleNet') : tr('Stacked 3-Yr Cost (CapEx + Power + F&A)', 'lens3.stackedTitleGross') }),
             el('span', { style: { fontSize: '11px', color: 'var(--ink-muted)' }, text: tr('Gray=CapEx · Amber=Power · Rose=F&A', 'lens3.stackedLegend') })
           ]));
-          const keyIds = ['strix', 'm5_max', 'spark_oem', 'spark_fe', 'qb2', 'm5_u256', 'pro6000', 'c_m5u_2x_64', 'c_m5u_2x_80', 'c_hybrid_3node'];
+          const keyIds = Array.from(new Set([sysA.id, sysB.id, 'strix', 'm5_max', 'spark_oem', 'spark_fe', 'qb2', 'm5_u256', 'pro6000', 'c_m5u_2x_64', 'c_m5u_2x_80', 'c_hybrid_3node'])).slice(0, 11);
           const rows = keyIds.map(id => {
             const sys = SYS_MAP[id];
             const t = calcTcoFor(sys);
             const val = (s.tcoNetMode && t.netMid !== null) ? t.netMid : t.grossTco;
             return { sys, t, val };
           }).sort((a, b) => a.val - b.val);
-          const maxBar = Math.max(...rows.map(r => r.t.grossTco), 1);
+          const maxBar = Math.max(...rows.map(r => s.tcoNetMode ? r.val : r.t.grossTco), 1);
 
           const stackList = el('div', { class: 'bar-list' });
           for (const r of rows) {
             const lbl = el('span', { class: 'bar-label ltr', text: r.sys.short, title: r.sys.name });
             lbl.onclick = () => STORE.dispatch({ drawerId: r.sys.id });
-            const wCap = (r.t.grant.basePrice / maxBar) * 100;
+            const salvage = (s.tcoNetMode && r.t.netMid !== null) ? Math.max(0, r.t.grossTco - r.t.netMid) : 0;
+            const effCapex = Math.max(0, r.t.grant.basePrice - salvage);
+            const wCap = (effCapex / maxBar) * 100;
             const wPow = ((r.t.power.dutyCost + r.t.pueAddon) / maxBar) * 100;
             const wFa  = (r.t.grant.faTax / maxBar) * 100;
             const bar = el('div', { class: 'stacked-bar', title: tr('CapEx {capex} + Power {power} (3-yr idle: {idle}) + F&A {fa}', 'lens3.stackedTip', { capex: fmtUSD(r.t.grant.basePrice), power: fmtUSD(r.t.power.dutyCost), idle: fmtUSD(r.t.power.idleOnlyCost), fa: fmtUSD(r.t.grant.faTax) }) }, [
@@ -5441,12 +5916,12 @@
           const rackSel = el('select', { class: 'rack-select ltr', 'aria-label': tr('Rack or 4U server configuration', 'lens4.rackSelectLabel') },
             clusters.map(c => el('option', { value: c.id, selected: c.id === sys.id, text: `${c.short} (${fmtK(c.price)} · ${c.memGb} GB · ${c.peakW} W)` }))
           );
-          rackSel.onchange = (e) => STORE.dispatch({ rackId: e.target.value });
+          rackSel.onchange = (e) => { STORE._manual.rack = true; STORE.dispatch({ rackId: e.target.value }); };
           strip.appendChild(rackSel);
           ['c_hybrid_3node', 'c_m5u_2x_80', 'c_pro6000_mq_4x', 'c_spark_8x'].forEach(id => {
             const c = SYS_MAP[id];
             const b = el('button', { type: 'button', class: 'preset-pill ltr' + (c.id === sys.id ? ' active' : ''), text: c.short + ' (' + fmtK(c.price) + ')' });
-            b.onclick = () => STORE.dispatch({ rackId: c.id });
+            b.onclick = () => { STORE._manual.rack = true; STORE.dispatch({ rackId: c.id }); };
             strip.appendChild(b);
           });
           card.appendChild(strip);
@@ -5457,8 +5932,8 @@
           const g1 = el('div', { class: 'gauge-card' });
           const cPills = el('div', { class: 'pill-group' });
           Object.values(DATA.circuits).forEach(ci => {
-            const b = el('button', { type: 'button', class: 'btn btn-sm ltr' + (ci.id === circ.id ? ' btn-primary' : ''), text: ci.id === '15a' ? '15A' : ci.id === '20a' ? '20A' : ci.id === 'eu_230v' ? 'EU 16A' : '240V/30A' });
-            b.onclick = () => STORE.dispatch({ rackCircuit: ci.id });
+            const b = el('button', { type: 'button', class: 'btn btn-sm ltr' + (ci.id === circ.id ? ' btn-primary' : ''), text: ci.id === '15a' ? '120V/15A' : ci.id === '20a' ? '120V/20A' : ci.id === 'eu_230v' ? '220–230V' : '240V/30A' });
+            b.onclick = () => { STORE._manual.rackCircuit = true; STORE.dispatch({ rackCircuit: ci.id }); };
             cPills.appendChild(b);
           });
           const br = CHARTS.breakerGauge(sys.peakW, circ.limitW);
@@ -5471,7 +5946,7 @@
           if (br.tripped) {
             const nextCirc = sys.peakW <= 1920 ? '20a' : sys.peakW <= 2760 ? 'eu_230v' : '240v_30a';
             const fixB = el('button', { type: 'button', class: 'btn btn-sm btn-primary', text: tr('Switch to {short}', 'lens4.fixCircuit', { short: ltr(circuitLabel(nextCirc).short) }) });
-            fixB.onclick = () => STORE.dispatch({ rackCircuit: nextCirc });
+            fixB.onclick = () => { STORE._manual.rackCircuit = true; STORE.dispatch({ rackCircuit: nextCirc }); };
             g1.appendChild(fixB);
           }
           deck.appendChild(g1);
@@ -5491,7 +5966,7 @@
               el('span', { class: 'num', style: { fontSize: '12px', color: 'var(--ink-muted)' }, text: '~' + sys.noiseDba + ' dBA' })
             ]),
             el('div', { class: 'thermal-track' }, [el('div', { class: 'thermal-marker', style: { left: btuPct.toFixed(1) + '%' } })]),
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontFamily: isFa() ? 'var(--font-sans)' : 'var(--font-mono)', color: 'var(--ink-muted)', direction: 'ltr' } }, btuTicks.map(tx => el('span', { text: tx }))),
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontFamily: isFa() ? 'var(--font-sans)' : 'var(--font-mono)', color: 'var(--ink-muted)', direction: 'ltr' } }, btuTicks.map(tx => el('span', { style: { unicodeBidi: 'plaintext' }, text: tx }))),
             el('span', { class: 'status-pill ' + btuZone[1], style: { alignSelf: 'flex-start', whiteSpace: 'normal' }, text: btuZone[0] }),
             el('div', { style: { fontSize: '11.5px', color: 'var(--ink-secondary)', marginTop: 'auto' }, text: tr('3-Yr Electricity ({h}h/d @ ${kwh}): {duty}', 'lens4.powerLine', { h: s.hrsPerDay.toFixed(1), kwh: s.kwhRate.toFixed(3), duty: ltr(fmtUSD(p.dutyCost)) }) + (p.needsCoolingPue ? tr(' (+{pue} AC PUE)', 'lens4.powerPueAddon', { pue: ltr(fmtUSD(p.coolingPueCost)) }) : '') })
           ]);
@@ -5608,7 +6083,11 @@
               scopeSeg.appendChild(b);
             });
 
+            const fitsBtn = el('button', { type: 'button', id: 'matrix-fits-btn', class: 'btn btn-sm', text: tr('Fits constraints only', 'extra.fitsOnly') });
+            fitsBtn.onclick = () => STORE.dispatch({ matrixFitsOnly: !STORE.state.matrixFitsOnly });
+
             toolbar.appendChild(search);
+            toolbar.appendChild(fitsBtn);
             toolbar.appendChild(lensSeg);
             toolbar.appendChild(scopeSeg);
             card.appendChild(toolbar);
@@ -5618,13 +6097,24 @@
 
           const srch = panel.querySelector('#matrix-search');
           if (document.activeElement !== srch) srch.value = s.matrixQuery;
+          const fitsBtn = panel.querySelector('#matrix-fits-btn');
+          if (fitsBtn) fitsBtn.classList.toggle('btn-primary', s.matrixFitsOnly);
           panel.querySelectorAll('#matrix-lens-seg button').forEach(b => b.classList.toggle('active', b.dataset.k === s.matrixLens));
           panel.querySelectorAll('#matrix-scope-seg button').forEach(b => b.classList.toggle('active', b.dataset.k === s.matrixScope));
 
+          const VENDOR_FA_ALIASES = { nvidia: 'انویدیا', apple: 'اپل مک', amd: 'ای‌ام‌دی', intel: 'اینتل', open: 'باز', hybrid: 'هیبریدی ترکیبی' };
           const q = s.matrixQuery.trim().toLowerCase();
           const rows = d.ranked.filter(r => {
             if (s.matrixScope !== 'all' && r.sys.scope !== s.matrixScope) return false;
-            if (q && !r.sys.name.toLowerCase().includes(q) && !r.sys.vendor.toLowerCase().includes(q)) return false;
+            if (s.matrixFitsOnly && !r.hardPass) return false;
+            if (q) {
+              const hay = [
+                r.sys.name, r.sys.short, r.sys.vendor, VENDOR_FA_ALIASES[r.sys.vendor] || '',
+                r.sys.topo || '', r.sys.sysadmin || '', r.sys.isolationTier || '',
+                r.sys.migSlices > 0 ? 'mig' : '', r.sys.hasEcc ? 'ecc' : ''
+              ].join(' ').toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
             return true;
           }).map(r => ({
             ...r, tco: calcTcoFor(r.sys),
@@ -5721,9 +6211,18 @@
                 el('td', {}, pinB)
               ];
             }
-            const trEl = el('tr', {}, cells);
+            const trEl = el('tr', { dataset: { id: sys.id } }, cells);
             trEl.onclick = () => STORE.dispatch({ drawerId: sys.id });
             tbody.appendChild(trEl);
+          }
+          if (rows.length === 0) {
+            const clrBtn = el('button', { type: 'button', class: 'btn btn-sm btn-primary', style: { marginInlineStart: '10px' }, text: tr('Clear filters', 'extra.clearSearch') });
+            clrBtn.onclick = () => STORE.dispatch({ matrixQuery: '', matrixScope: 'all', matrixFitsOnly: false });
+            tbody.appendChild(el('tr', {}, [
+              el('td', { colspan: String(colDefs.length), style: { textAlign: 'center', padding: '22px', color: 'var(--ink-secondary)', whiteSpace: 'normal' } }, [
+                tr('No systems match your current search or filter.', 'extra.noMatrixMatch'), clrBtn
+              ])
+            ]));
           }
           table.appendChild(tbody);
           const wrap = panel.querySelector('#matrix-table-wrap');
@@ -5757,7 +6256,9 @@
             slots.appendChild(el('span', { class: 'slot-empty hide-sm', text: tr('+ Slot {n}', 'tray.slotEmpty', { n: i + 1 }) }));
           }
           btn.textContent = '';
-          btn.appendChild(document.createTextNode(isFa() ? `مقایسه (${ids.length}/۴) ` : `Compare (${ids.length}/4) `));
+          btn.appendChild(document.createTextNode(isFa() ? 'مقایسه (' : 'Compare ('));
+          btn.appendChild(el('bdi', { dir: 'ltr', text: `${ids.length}/4` }));
+          btn.appendChild(document.createTextNode(') '));
           btn.appendChild(dirArrow());
           btn.disabled = ids.length < 2;
         },
@@ -5783,16 +6284,30 @@
           closeB.onclick = () => UI.closeOverlays();
           const pinB = el('button', { type: 'button', class: 'btn btn-sm pin-btn' + (isPinned ? ' pinned' : ''), text: isPinned ? tr('✓ Pinned', 'drawer.btnPinned') : tr('+ Pin', 'drawer.btnPin') });
           pinB.onclick = () => togglePin(sys.id);
+          const quoteB = el('button', { type: 'button', class: 'btn btn-sm btn-primary', text: tr('Copy Quote Brief', 'drawer.btnCopyQuote') });
+          quoteB.onclick = () => copyText(buildQuoteBrief(rawSys, scored, tco), tr('Copied specification & quote brief', 'extra.copiedQuote'));
+          const tcoB = el('button', { type: 'button', class: 'btn btn-sm' }, [
+            tr('Model in TCO', 'drawer.btnModelTco'), ' ', dirArrow()
+          ]);
+          tcoB.onclick = () => {
+            STORE._manual.tco = true;
+            STORE.dispatch({ tcoSysA: rawSys.id, cloudId: rawSys.defaultCloudId, tab: 'tco', drawerId: null });
+            const nav = document.getElementById('lens-nav-wrap');
+            if (nav) nav.scrollIntoView({ behavior: REDUCED_MOTION() ? 'auto' : 'smooth', block: 'start' });
+          };
 
           drawer.appendChild(el('div', { class: 'drawer-head' }, [
-            el('div', {}, [
-              el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } }, [
+            el('div', { style: { minWidth: '0' } }, [
+              el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' } }, [
                 el('span', { class: 'vendor-pill v-' + sys.vendor }, [el('span', { class: 'vendor-dot' }), vendorLabel(sys.vendor)]),
-                el('span', { class: 'stamp-pill', style: { display: 'inline-block' }, text: tr('Score {score}/100', 'drawer.scoreBadge', { score: scored.score }) })
+                el('span', { class: 'stamp-pill', style: { display: 'inline-block' } }, [
+                  isFa() ? 'امتیاز ' : 'Score ', el('bdi', { dir: 'ltr', text: `${scored.score}/100` })
+                ])
               ]),
-              el('h2', { id: 'drawer-title', style: { fontSize: '17px' } }, el('bdi', { dir: 'ltr', text: sys.name }))
+              el('h2', { id: 'drawer-title', style: { fontSize: '17px' } }, el('bdi', { dir: 'ltr', text: sys.name })),
+              el('div', { class: 'pill-group', style: { marginTop: '8px' } }, [quoteB, tcoB, pinB])
             ]),
-            el('div', { class: 'pill-group' }, [pinB, closeB])
+            closeB
           ]));
 
           const body = el('div', { class: 'drawer-body' });
@@ -5808,6 +6323,59 @@
           if (scored.grant.warning) {
             body.appendChild(el('div', { class: 'caveat-box' + (scored.grant.warning.type === 'safe_exempt' ? '' : ' danger'), text: scored.grant.warning.text }));
           }
+
+          // Score Breakdown (active mission weights + penalties)
+          const mw = MISSION_WEIGHTS[s.mission] || MISSION_WEIGHTS.daily_llm;
+          const activeDims = Object.entries(mw).filter(([, wt]) => wt > 0).sort((a, b) => b[1] - a[1]);
+          const sbWrap = el('div', { class: 'score-bars' }, activeDims.map(([k, wt]) => {
+            const val = Math.round(scored.sub[k]);
+            return el('div', { class: 'score-bar-row' }, [
+              el('span', { style: { color: 'var(--ink-secondary)', fontWeight: '600' }, text: `${subScoreName(k)} (${Math.round(wt * 100)}%)` }),
+              el('div', { class: 'score-bar-track' }, [el('div', { class: 'score-bar-fill', style: { width: val + '%', background: val >= 80 ? 'var(--st-ok)' : val >= 55 ? 'var(--accent)' : 'var(--ink-muted)' } })]),
+              el('span', { class: 'num', style: { textAlign: 'end', fontWeight: '700' }, text: String(val) })
+            ]);
+          }));
+          if (scored.penalties.length) {
+            sbWrap.appendChild(el('div', { class: 'caveat-box danger', style: { marginTop: '4px' }, text: scored.penalties.map(p => p.text).join(' · ') }));
+          }
+          body.appendChild(el('div', {}, [
+            el('div', { class: 'micro-label', style: { marginBottom: '6px' }, text: tr('Match Score Breakdown (Active Mission)', 'drawer.scoreTitle') }),
+            sbWrap
+          ]));
+
+          // Verified 12-Model Compatibility Strip (clickable -> Lens 2)
+          const compatGrid = el('div', { class: 'model-compat-grid' }, DATA.models.map(m => {
+            const fit = getModelFit(rawSys, m);
+            let pillTxt = '', pillCls = 'st-neutral', isOom = false;
+            if (fit.status === 'measured') {
+              const vStr = fit.v >= 100 ? Math.round(fit.v) : fit.v.toFixed(1);
+              pillTxt = `${vStr} ${m.unit}`;
+              pillCls = 'st-ok';
+            } else if (fit.status === 'oom') {
+              pillTxt = tr('OOM', 'drawer.compatOom');
+              pillCls = 'st-danger'; isOom = true;
+            } else if (fit.status === 'unsupported') {
+              pillTxt = tr('N/A', 'drawer.compatNa');
+              pillCls = 'st-danger'; isOom = true;
+            } else {
+              pillTxt = tr('Fits RAM', 'drawer.compatFits');
+            }
+            const btn = el('button', { type: 'button', class: 'compat-pill' + (isOom ? ' is-oom' : '') }, [
+              el('bdi', { dir: 'ltr', style: { fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, text: m.name }),
+              el('span', { class: 'status-pill ' + pillCls + ' ltr', style: { fontSize: '10px', padding: '1px 5px' }, text: pillTxt })
+            ]);
+            btn.onclick = () => {
+              SIM.stop();
+              STORE.dispatch({ tab: 'models', selectedModelId: m.id, modelCat: 'all', drawerId: null });
+              const nav = document.getElementById('lens-nav-wrap');
+              if (nav) nav.scrollIntoView({ behavior: REDUCED_MOTION() ? 'auto' : 'smooth', block: 'start' });
+            };
+            return btn;
+          }));
+          body.appendChild(el('div', {}, [
+            el('div', { class: 'micro-label', style: { marginBottom: '6px' }, text: tr('Verified 2026 Model Compatibility (12 Models)', 'drawer.compatTitle') }),
+            compatGrid
+          ]));
 
           body.appendChild(el('div', {}, [
             el('div', { class: 'micro-label', style: { marginBottom: '6px' }, text: tr('Verified Training Memory Ceilings', 'drawer.trainTitle') }),
@@ -5986,8 +6554,13 @@
         },
 
         bindGlobalEvents() {
-          document.getElementById('mode-tech').onclick = () => STORE.dispatch({ audience: 'tech', faCap: 0, poRequired: false });
-          document.getElementById('mode-uni').onclick = () => STORE.dispatch({ audience: 'uni', faCap: 10000, poRequired: true, multiStudent: true });
+          document.getElementById('mode-tech').onclick = () => STORE.dispatch({ audience: 'tech', faCap: 0, poRequired: false, multiStudent: false });
+          document.getElementById('mode-uni').onclick = () => STORE.dispatch({
+            audience: 'uni',
+            faCap: isFa() ? STORE.state.faCap : 10000,
+            poRequired: true,
+            multiStudent: true
+          });
           document.getElementById('lang-en').onclick = () => STORE.applyLang('en');
           document.getElementById('lang-fa').onclick = () => STORE.applyLang('fa');
           document.getElementById('btn-po-checklist').onclick = (ev) => { STORE._lastTrigger = ev.currentTarget; STORE.dispatch({ modalType: 'checklist' }); };
@@ -5996,10 +6569,15 @@
           document.getElementById('btn-price-shock').onclick = (ev) => { STORE._lastTrigger = ev.currentTarget; STORE.dispatch({ modalType: 'shock' }); };
           document.getElementById('btn-dismiss-shock').onclick = () => { document.getElementById('shock-bar').hidden = true; };
           document.getElementById('btn-theme').onclick = () => STORE.applyTheme(STORE.state.theme === 'dark' ? 'light' : 'dark');
-          document.getElementById('btn-share').onclick = () => copyText(location.href, tr('Copied shareable configuration link', 'toasts.copiedShareLink'));
+          document.getElementById('btn-share').onclick = () => {
+            STORE.flushHash();
+            copyText(location.href, tr('Copied shareable configuration link', 'toasts.copiedShareLink'));
+          };
           document.getElementById('btn-print').onclick = () => { UI.renderPrintSummary(); window.print(); };
           document.getElementById('btn-reset-all').onclick = () => {
-            STORE.dispatch({ ...DEFAULT_STATE, theme: STORE.state.theme, lang: STORE.state.lang });
+            STORE._manual = { circuit: false, tco: false, rack: false, rackCircuit: false };
+            const defCirc = isFa() ? 'eu_230v' : '15a';
+            STORE.dispatch({ ...DEFAULT_STATE, circuit: defCirc, rackCircuit: defCirc, theme: STORE.state.theme, lang: STORE.state.lang });
             showToast(tr('Reset to defaults', 'toasts.resetDone'));
           };
 
@@ -6010,11 +6588,17 @@
             STORE.dispatch({ budget: val });
           };
 
+          document.getElementById('circuit-select').onchange = (e) => {
+            STORE._manual.circuit = true;
+            STORE.dispatch({ circuit: e.target.value });
+          };
+          document.getElementById('target-model-select').onchange = (e) => {
+            STORE.dispatch({ targetModel: e.target.value });
+          };
           document.getElementById('chip-fa').onclick = () => {
             const on = STORE.state.faCap === 0;
-            STORE.dispatch({ faCap: on ? 10000 : 0, poRequired: on, audience: on ? 'uni' : 'tech' });
+            STORE.dispatch({ faCap: on ? 10000 : 0, poRequired: on ? true : STORE.state.poRequired, audience: on ? 'uni' : STORE.state.audience });
           };
-          document.getElementById('chip-15a').onclick = () => STORE.dispatch({ circuit: STORE.state.circuit === '15a' ? '20a' : '15a' });
           document.getElementById('chip-quiet').onclick = () => STORE.dispatch({ quietOffice: !STORE.state.quietOffice });
           document.getElementById('chip-mig').onclick = () => STORE.dispatch({ multiStudent: !STORE.state.multiStudent });
           document.getElementById('chip-eu').onclick = () => STORE.dispatch({ kwhRate: STORE.state.kwhRate >= 0.25 ? 0.182 : 0.300 });
@@ -6042,15 +6626,29 @@
           document.getElementById('btn-close-modal').onclick = () => UI.closeOverlays();
           document.getElementById('backdrop').onclick = () => UI.closeOverlays();
 
+          const openGlossTip = (ev, g) => {
+            const srcG = isFa() ? I18N_FA.glossary : DATA.glossary;
+            if (srcG[g.dataset.term]) showFloatTip(ev, fixFaBidi(srcG[g.dataset.term].title), [fixFaBidi(srcG[g.dataset.term].body)]);
+          };
           document.addEventListener('mouseover', (ev) => {
             const g = ev.target.closest && ev.target.closest('.gloss');
-            if (g) {
-              const srcG = isFa() ? I18N_FA.glossary : DATA.glossary;
-              if (srcG[g.dataset.term]) showFloatTip(ev, fixFaBidi(srcG[g.dataset.term].title), [fixFaBidi(srcG[g.dataset.term].body)]);
-            }
+            if (g) openGlossTip(ev, g);
           });
           document.addEventListener('mouseout', (ev) => {
             if (ev.target.closest && ev.target.closest('.gloss')) hideFloatTip();
+          });
+          document.addEventListener('click', (ev) => {
+            const g = ev.target.closest && ev.target.closest('.gloss');
+            if (g) { ev.stopPropagation(); openGlossTip(ev, g); }
+            else hideFloatTip();
+          });
+          document.addEventListener('keydown', (ev) => {
+            const g = ev.target.closest && ev.target.closest('.gloss');
+            if (g && (ev.key === 'Enter' || ev.key === ' ')) {
+              ev.preventDefault(); ev.stopPropagation();
+              const r = g.getBoundingClientRect();
+              openGlossTip({ clientX: r.left, clientY: r.bottom }, g);
+            }
           });
 
           // Global shortcuts (modifier-guarded + physical KeyG for Persian keyboards)
