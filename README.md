@@ -19,6 +19,8 @@ https://hmarzban.github.io/local-ai-hardware-guide-2026/
 - [`compact_local_ai_hardware_comparison_2026.md`](./compact_local_ai_hardware_comparison_2026.md) — Complete 14-section audited reference document covering hardware physics, late-2026 memory market shifts, model benchmarks, training ceilings, multi-node RDMA/TB5 networking, and academic procurement rules.
 - [`scripts/reconcile_all_metrics.py`](./scripts/reconcile_all_metrics.py) — Canonical Python verification script reconciling single-node, cluster, power/TCO, storage cold-load, and OMB F&A numbers.
 - [`assets/fonts/`](./assets/fonts/) — Self-hosted `Vazirmatn` font files (`Regular`, `Medium`, `SemiBold`, `Bold`, SIL OFL 1.1) so Persian typography renders identically online and offline with zero external font dependencies.
+- [`CHANGELOG.md`](./CHANGELOG.md) — Chronological log of all shipped features, UX upgrades, and fixes.
+- [`AGENTS.md`](./AGENTS.md) — Project memory, data/math/RTL invariants, and verification commands for contributors and AI agents.
 
 ## Local Usage
 
@@ -34,6 +36,6 @@ Run the arithmetic reconciliation model:
 python3 scripts/reconcile_all_metrics.py
 ```
 
-Direct language links:
+Direct links (state persists in the URL hash — e.g. `l=fa`, `t=tco`, `b=15000`, `c=eu_230v`, `tm=gpt_oss_120b`):
 - English (LTR): `https://hmarzban.github.io/local-ai-hardware-guide-2026/`
 - Persian / فارسی (RTL): `https://hmarzban.github.io/local-ai-hardware-guide-2026/#l=fa`
